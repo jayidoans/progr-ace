@@ -15,10 +15,18 @@ import {
 import { PROGRACE_TEMPLATE_VERSION } from "@/src/features/training-import/template";
 import type { NormalizedWeek } from "@/src/features/training-import/types";
 import { selectWeeklyImport } from "@/src/features/training-import/weekly";
+import { parseScheduleRevisionWorkbook } from "@/src/features/training-schedule-revision/parser";
+import { buildScheduleRevisionPreview } from "@/src/features/training-schedule-revision/diff";
+import {
+  loadRevisionPrescriptions,
+  revisionPreviewPayload,
+  revisionPreviewSummary,
+} from "@/src/features/training-schedule-revision/server";
 import {
   addComponentSchema,
   addPrescriptionSchema,
   addWeekSchema,
+  applyScheduleRevisionSchema,
   createWeeklySessionSchema,
   copyProgramSchema,
   createProgramSchema,
@@ -26,6 +34,7 @@ import {
   importUploadSchema,
   publishWeeklyPlanSchema,
   programIdSchema,
+  scheduleRevisionUploadSchema,
   startWeeklyPlanSchema,
   updateWeeklySessionSchema,
   weeklyImportUploadSchema,
@@ -81,6 +90,10 @@ function plannerComponents(formData: FormData) {
 
 function trainingProgramPath(programId: string) {
   return `/dashboard/training/${programId}`;
+}
+
+function scheduleRevisionPath(programId: string) {
+  return `${trainingProgramPath(programId)}/schedule-revision`;
 }
 
 function plannerRpcComponents(components: Array<{
@@ -590,6 +603,82 @@ export async function importDraftTrainingWeek(formData: FormData) {
     "week-imported",
     result.warnings[0]?.message,
   ));
+}
+
+export async function previewTrainingScheduleRevision(formData: FormData) {
+  const parsed = scheduleRevisionUploadSchema.safeParse({
+    programId: formData.get("programId"),
+    effectiveDate: formData.get("effectiveDate"),
+  });
+  const programId = String(formData.get("programId") ?? "");
+  const file = formData.get("workbook");
+  if (!parsed.success || !(file instanceof File)) {
+    redirect(pathWithFeedback(scheduleRevisionPath(programId), "error", "invalid-schedule-revision"));
+  }
+  await authenticatedContext();
+  let buffer: Buffer;
+  try {
+    validateXlsxUpload(file);
+    buffer = Buffer.from(await file.arrayBuffer());
+    validateXlsxEnvelope(buffer);
+  } catch (error) {
+    const detail = error instanceof UnsafeWorkbookError ? error.message : undefined;
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "unsafe-schedule-revision", detail));
+  }
+  const parsedWorkbook = await parseScheduleRevisionWorkbook(buffer!);
+  if (!parsedWorkbook.workbook) {
+    redirect(pathWithFeedback(
+      scheduleRevisionPath(parsed.data.programId),
+      "error",
+      "schedule-revision-parse-failed",
+      parsedWorkbook.errors[0]?.message,
+    ));
+  }
+  let source;
+  try {
+    source = await loadRevisionPrescriptions(parsed.data.programId, parsed.data.effectiveDate);
+  } catch {
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "schedule-revision-unavailable"));
+  }
+  const preview = buildScheduleRevisionPreview(parsedWorkbook.workbook, source.prescriptions, parsed.data.effectiveDate);
+  if (preview.errors.length > 0) {
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "schedule-revision-invalid", preview.errors[0]));
+  }
+  if (preview.operations.length === 0) {
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "schedule-revision-no-changes"));
+  }
+  const { supabase } = await authenticatedContext();
+  const { data: previewId, error } = await supabase.rpc("create_training_schedule_revision_preview", {
+    p_program_id: parsed.data.programId,
+    p_effective_date: parsed.data.effectiveDate,
+    p_source_hash: createHash("sha256").update(buffer!).digest("hex"),
+    p_payload: revisionPreviewPayload(preview),
+    p_summary: revisionPreviewSummary(preview),
+  });
+  if (error || !previewId) {
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "schedule-revision-preview-failed"));
+  }
+  redirect(`${scheduleRevisionPath(parsed.data.programId)}?preview=${previewId}`);
+}
+
+export async function applyTrainingScheduleRevision(formData: FormData) {
+  const parsed = applyScheduleRevisionSchema.safeParse({
+    programId: formData.get("programId"),
+    previewId: formData.get("previewId"),
+  });
+  const programId = String(formData.get("programId") ?? "");
+  if (!parsed.success) redirect(pathWithFeedback(trainingProgramPath(programId), "error", "invalid-schedule-revision"));
+  if (formData.get("confirmed") !== "yes") {
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", "invalid-schedule-revision"));
+  }
+  const { supabase } = await authenticatedContext();
+  const { error } = await supabase.rpc("apply_training_schedule_revision", { p_preview_id: parsed.data.previewId });
+  if (error) {
+    const code = error.code === "40001" ? "schedule-revision-stale" : "schedule-revision-apply-failed";
+    redirect(pathWithFeedback(scheduleRevisionPath(parsed.data.programId), "error", code));
+  }
+  revalidatePath(trainingProgramPath(parsed.data.programId));
+  redirect(pathWithFeedback(trainingProgramPath(parsed.data.programId), "message", "schedule-revised"));
 }
 
 export async function confirmTrainingImport(formData: FormData) {

@@ -801,6 +801,78 @@ export type Database = {
           },
         ]
       }
+      training_schedule_revision_previews: {
+        Row: {
+          applied_revision_id: string | null
+          created_at: string
+          created_by: string
+          effective_date: string
+          expires_at: string
+          id: string
+          payload: Json
+          source_hash: string
+          summary: Json
+          training_program_id: string
+        }
+        Insert: {
+          applied_revision_id?: string | null
+          created_at?: string
+          created_by: string
+          effective_date: string
+          expires_at?: string
+          id?: string
+          payload: Json
+          source_hash: string
+          summary: Json
+          training_program_id: string
+        }
+        Update: {
+          applied_revision_id?: string | null
+          created_at?: string
+          created_by?: string
+          effective_date?: string
+          expires_at?: string
+          id?: string
+          payload?: Json
+          source_hash?: string
+          summary?: Json
+          training_program_id?: string
+        }
+        Relationships: []
+      }
+      training_schedule_revisions: {
+        Row: {
+          applied_at: string
+          created_by: string
+          effective_date: string
+          id: string
+          preview_id: string
+          source_hash: string
+          summary: Json
+          training_program_id: string
+        }
+        Insert: {
+          applied_at?: string
+          created_by: string
+          effective_date: string
+          id?: string
+          preview_id: string
+          source_hash: string
+          summary: Json
+          training_program_id: string
+        }
+        Update: {
+          applied_at?: string
+          created_by?: string
+          effective_date?: string
+          id?: string
+          preview_id?: string
+          source_hash?: string
+          summary?: Json
+          training_program_id?: string
+        }
+        Relationships: []
+      }
       training_import_previews: {
         Row: {
           created_at: string
@@ -1159,6 +1231,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_training_schedule_revision: { Args: { p_preview_id: string }; Returns: string }
+      create_training_schedule_revision_preview: {
+        Args: { p_program_id: string; p_effective_date: string; p_source_hash: string; p_payload: Json; p_summary: Json }
+        Returns: string
+      }
       submit_research_survey_response: { Args: { p_sus01: number; p_sus02: number; p_sus03: number; p_sus04: number; p_sus05: number; p_sus06: number; p_sus07: number; p_sus08: number; p_sus09: number; p_sus10: number; p_tm01: number; p_tm02: number; p_tm03: number; p_ev01: number; p_ev02: number; p_ev03: number; p_ac01: number; p_ac02: number; p_ac03: number; p_consent_given: boolean; p_consent_version: string }; Returns: string }
       export_research_survey_responses: { Args: Record<PropertyKey, never>; Returns: Array<{ participant_id: string; participant_roles: string[]; survey_version: string; submitted_at: string; sus01: number; sus02: number; sus03: number; sus04: number; sus05: number; sus06: number; sus07: number; sus08: number; sus09: number; sus10: number; tm01: number; tm02: number; tm03: number; ev01: number; ev02: number; ev03: number; ac01: number; ac02: number; ac03: number; sus_score: number; tm_mean: number; ev_mean: number; ac_mean: number }> }
       set_research_survey_campaign: { Args: { p_is_open: boolean; p_closes_at?: string | null }; Returns: undefined }

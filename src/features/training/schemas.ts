@@ -159,3 +159,13 @@ export const weeklyImportUploadSchema = z.object({
   programId: uuid,
   weekId: uuid,
 });
+
+export const scheduleRevisionUploadSchema = z.object({
+  programId: uuid,
+  effectiveDate: date,
+});
+
+export const applyScheduleRevisionSchema = z.object({
+  programId: uuid,
+  previewId: uuid,
+});
