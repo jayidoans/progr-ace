@@ -20,7 +20,8 @@ import {
 
 const programIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function trainingDiagnosticRoute(pathname: string): PerformanceRoute | null {
+export function dashboardDiagnosticRoute(pathname: string): PerformanceRoute | null {
+  if (pathname === "/dashboard") return "dashboard";
   if (pathname === "/dashboard/training") return "dashboard.training";
   if (programIdPattern.test(pathname.slice("/dashboard/training/".length))) {
     return "dashboard.training.program";
@@ -29,7 +30,7 @@ export function trainingDiagnosticRoute(pathname: string): PerformanceRoute | nu
 }
 
 export async function updateSession(request: NextRequest) {
-  const route = trainingDiagnosticRoute(request.nextUrl.pathname);
+  const route = dashboardDiagnosticRoute(request.nextUrl.pathname);
   const settings = getPerformanceDiagnosticSettings();
   const context = settings.enabled && route
     ? createPerformanceRequestContext(route, request.headers)

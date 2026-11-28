@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 
 import { getCurrentUserRoles, requireAuthenticatedSession } from "@/src/features/auth/session";
 import { BrowserInactivityGuard } from "@/src/features/auth/browser-inactivity-guard";
@@ -7,6 +8,7 @@ import { DemoBanner } from "@/src/features/demo/demo-banner";
 import { getDemoEnvironment } from "@/src/features/demo/server";
 import { DashboardNavigation } from "@/src/features/navigation/dashboard-navigation";
 import { AthleteMobileNavigation } from "@/src/features/navigation/athlete-mobile-navigation";
+import { PageLoadingSkeleton } from "@/src/features/navigation/page-loading-skeleton";
 import { NotificationCenter } from "@/src/features/notifications/notification-center";
 import {
   measureAsync,
@@ -19,7 +21,7 @@ import {
   type ActiveMode,
 } from "@/src/features/navigation/active-mode";
 
-export default async function DashboardLayout({
+async function AuthorizedDashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const demo = getDemoEnvironment();
@@ -100,5 +102,15 @@ export default async function DashboardLayout({
       </main>
       {activeMode === "ATHLETE" ? <AthleteMobileNavigation /> : null}
     </div>
+  );
+}
+
+export default function DashboardLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <Suspense fallback={<PageLoadingSkeleton fullScreen />}>
+      <AuthorizedDashboardLayout>{children}</AuthorizedDashboardLayout>
+    </Suspense>
   );
 }
