@@ -737,6 +737,59 @@ export type Database = {
           },
         ]
       }
+      half_marathon_preset_requests: {
+        Row: {
+          id: string
+          race_goal_id: string
+          athlete_id: string
+          duration_weeks: number
+          running_days: number
+          long_run_day: number
+          weekly_distance_m: number
+          recent_long_run_m: number
+          status: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+          program_id: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          race_goal_id: string
+          athlete_id: string
+          duration_weeks: number
+          running_days: number
+          long_run_day: number
+          weekly_distance_m: number
+          recent_long_run_m: number
+          status?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          program_id?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          race_goal_id?: string
+          athlete_id?: string
+          duration_weeks?: number
+          running_days?: number
+          long_run_day?: number
+          weekly_distance_m?: number
+          recent_long_run_m?: number
+          status?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          program_id?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          { foreignKeyName: "half_marathon_preset_requests_race_goal_id_fkey"; columns: ["race_goal_id"]; isOneToOne: false; referencedRelation: "athlete_race_goals"; referencedColumns: ["id"] },
+          { foreignKeyName: "half_marathon_preset_requests_athlete_id_fkey"; columns: ["athlete_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "half_marathon_preset_requests_reviewed_by_fkey"; columns: ["reviewed_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "half_marathon_preset_requests_program_id_fkey"; columns: ["program_id"]; isOneToOne: false; referencedRelation: "training_programs"; referencedColumns: ["id"] },
+        ]
+      }
       training_program_cancellation_requests: {
         Row: {
           created_at: string
@@ -1232,6 +1285,8 @@ export type Database = {
     }
     Functions: {
       apply_training_schedule_revision: { Args: { p_preview_id: string }; Returns: string }
+      review_half_marathon_preset_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: string | null }
+      request_half_marathon_preset: { Args: { p_race_goal_id: string; p_duration_weeks: number; p_running_days: number; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
       create_training_schedule_revision_preview: {
         Args: { p_program_id: string; p_effective_date: string; p_source_hash: string; p_payload: Json; p_summary: Json }
         Returns: string

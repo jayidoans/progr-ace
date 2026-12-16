@@ -78,7 +78,7 @@ begin
     or p_payload is null
     or jsonb_typeof(p_payload) <> 'object'
     or jsonb_typeof(p_payload -> 'operations') is distinct from 'array'
-    or case when jsonb_typeof(p_payload -> 'operations') = 'array' then jsonb_array_length(p_payload -> 'operations') > 500 else false end
+    or (case when jsonb_typeof(p_payload -> 'operations') = 'array' then jsonb_array_length(p_payload -> 'operations') > 500 else false end)
     or p_summary is null
     or jsonb_typeof(p_summary) <> 'object'
     or not public.can_manage_progressive_training_program(p_program_id)
@@ -167,6 +167,11 @@ declare
   v_phase text;
   v_prescription_id uuid;
   v_week public.training_weeks;
+  v_existing_week_id uuid;
+  v_existing_program_id uuid;
+  v_existing_week_start date;
+  v_existing_phase text;
+  v_existing_planning_status text;
   v_existing_scheduled_date date;
   v_revision_id uuid;
 begin
@@ -185,7 +190,7 @@ begin
   end if;
   if v_preview.expires_at <= now()
     or jsonb_typeof(v_preview.payload -> 'operations') is distinct from 'array'
-    or case when jsonb_typeof(v_preview.payload -> 'operations') = 'array' then jsonb_array_length(v_preview.payload -> 'operations') = 0 else true end
+    or (case when jsonb_typeof(v_preview.payload -> 'operations') = 'array' then jsonb_array_length(v_preview.payload -> 'operations') = 0 else true end)
   then
     raise exception 'Schedule revision preview is unavailable' using errcode = '22023';
   end if;
@@ -250,15 +255,28 @@ begin
     exception when others then
       raise exception 'Schedule revision contains an invalid existing session' using errcode = '22023';
     end;
-    select week, prescription.scheduled_date into v_week, v_existing_scheduled_date
+    select
+      week.id,
+      week.training_program_id,
+      week.start_date,
+      week.phase,
+      week.planning_status,
+      prescription.scheduled_date
+    into
+      v_existing_week_id,
+      v_existing_program_id,
+      v_existing_week_start,
+      v_existing_phase,
+      v_existing_planning_status,
+      v_existing_scheduled_date
     from public.training_prescriptions prescription
     join public.training_weeks week on week.id = prescription.training_week_id
     where prescription.id = v_prescription_id
     for update of prescription, week;
-    if v_week.id is null
-      or v_week.training_program_id <> v_program.id
-      or v_week.start_date <> v_week_start
-      or v_week.phase <> v_phase
+    if v_existing_week_id is null
+      or v_existing_program_id <> v_program.id
+      or v_existing_week_start <> v_week_start
+      or v_existing_phase <> v_phase
       or v_existing_scheduled_date < current_date
       or exists (select 1 from public.training_claims claim where claim.prescription_id = v_prescription_id)
     then
@@ -279,8 +297,8 @@ begin
       where prescription.id = v_prescription_id;
       delete from public.prescription_components component where component.prescription_id = v_prescription_id;
       perform public.insert_weekly_planner_components(v_prescription_id, v_operation -> 'components');
-      if v_week.planning_status = 'DRAFT' then
-        update public.training_weeks week set planning_status = 'PUBLISHED' where week.id = v_week.id;
+      if v_existing_planning_status = 'DRAFT' then
+        update public.training_weeks week set planning_status = 'PUBLISHED' where week.id = v_existing_week_id;
       end if;
     end if;
   end loop;
