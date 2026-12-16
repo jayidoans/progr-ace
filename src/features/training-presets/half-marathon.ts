@@ -4,7 +4,7 @@ export const HALF_MARATHON_DISTANCE_MIN_M = 20_900;
 export const HALF_MARATHON_DISTANCE_MAX_M = 21_200;
 export const HALF_MARATHON_DURATIONS = [12, 14, 16] as const;
 
-export const halfMarathonRequestSchema = z.object({
+export const halfMarathonSelectionSchema = z.object({
   raceGoalId: z.string().uuid(),
   durationWeeks: z.coerce.number().int().refine((value) => HALF_MARATHON_DURATIONS.some((weeks) => weeks === value)),
   runningDays: z.coerce.number().int().min(3).max(5),

@@ -21,14 +21,11 @@ const errors: Record<string, string> = {
   "invalid-program": "The program could not be found.",
   "preset-invalid": "Check the 21K preset details and try again.",
   "preset-ineligible": "This race goal is not eligible for the selected 21K preset.",
-  "preset-request-failed": "The 21K request could not be saved. Check for an existing request or program.",
-  "preset-review-failed": "The 21K request could not be reviewed. It may no longer be eligible.",
+  "preset-selection-failed": "The 21K plan could not be created. Check for an existing program or try again.",
 };
 
 const messages: Record<string, string> = {
   "draft-deleted": "Draft training program deleted.",
-  "preset-requested": "Your 21K preset request was sent for Coach review.",
-  "preset-declined": "The 21K preset request was declined.",
 };
 
 export default async function TrainingPage({
@@ -93,7 +90,7 @@ export default async function TrainingPage({
       </header>
       {params.error ? <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errors[params.error] ?? "The training request failed."}{params.detail ? ` ${params.detail}` : ""}</p> : null}
       {params.message ? <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">{messages[params.message] ?? "Training program updated."}</p> : null}
-      <HalfMarathonPresetSection data={presetData} isAuthor={data.isAuthor} readOnly={demoMode} hasCurrentProgram={data.programs.some((program) => program.race_goal.id === presetData.goal?.id && (program.status === "DRAFT" || program.status === "PUBLISHED"))} />
+      {!data.isAuthor ? <HalfMarathonPresetSection data={presetData} readOnly={demoMode} hasCurrentProgram={data.programs.some((program) => program.race_goal.id === presetData.goal?.id && (program.status === "DRAFT" || program.status === "PUBLISHED"))} /> : null}
       <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
         <h2 className="text-xl font-bold">{data.isAuthor ? "My Programs" : "Available programs"}</h2>
         {visiblePrograms.length === 0 ? <p className="mt-4 text-sm text-gray-600">{data.isAuthor ? "You have not created a training program yet. Choose an athlete&apos;s active race goal to start planning." : "No training program has been assigned to your active race goal yet."}</p> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{visiblePrograms.map((program) => <Link className="rounded-lg border border-gray-200 p-4 hover:border-indigo-300" href={`/dashboard/training/${program.id}`} key={program.id}><div className="flex justify-between gap-3"><h3 className="font-bold">{program.name}</h3><span className={`text-xs font-bold ${program.status === "CANCELLED" ? "text-gray-700" : "text-indigo-700"}`}>{program.status === "CANCELLED" ? "Cancelled" : program.status === "ARCHIVED" ? "Archived" : program.status === "DRAFT" ? "Draft" : "Published"}</span></div><p className="mt-2 text-sm text-gray-600">{program.race_goal.athlete.full_name ?? "Athlete"} · {program.race_goal.race.name}</p><p className="mt-1 text-xs text-gray-500">{formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}</p></Link>)}</div>}

@@ -1285,8 +1285,7 @@ export type Database = {
     }
     Functions: {
       apply_training_schedule_revision: { Args: { p_preview_id: string }; Returns: string }
-      review_half_marathon_preset_request: { Args: { p_request_id: string; p_approve: boolean }; Returns: string | null }
-      request_half_marathon_preset: { Args: { p_race_goal_id: string; p_duration_weeks: number; p_running_days: number; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
+      select_half_marathon_preset: { Args: { p_race_goal_id: string; p_duration_weeks: number; p_running_days: number; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
       create_training_schedule_revision_preview: {
         Args: { p_program_id: string; p_effective_date: string; p_source_hash: string; p_payload: Json; p_summary: Json }
         Returns: string

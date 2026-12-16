@@ -39,50 +39,43 @@ values ('a2300000-0000-4000-8000-000000000002',
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000003', true);
-select pg_temp.rejects($$select public.request_half_marathon_preset(
+select pg_temp.rejects($$select public.select_half_marathon_preset(
   'a2300000-0000-4000-8000-000000000001', 12, 3, 7, 20000, 8000)$$,
-  'another Athlete cannot request someone else''s goal');
-
-select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
-select ok(public.request_half_marathon_preset(
-  'a2300000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000) is not null,
-  'Athlete can request own active 21K goal');
-select is((select count(*) from public.half_marathon_preset_requests), 1::bigint,
-  'Athlete can read their own request');
-select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000003', true);
-select is((select count(*) from public.half_marathon_preset_requests), 0::bigint,
-  'another Athlete cannot read the request');
-select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
-select pg_temp.rejects($$select public.request_half_marathon_preset(
-  'a2300000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000)$$,
-  'one pending request per goal');
-select pg_temp.rejects($$insert into public.half_marathon_preset_requests
-  (race_goal_id, athlete_id, duration_weeks, running_days, long_run_day, weekly_distance_m, recent_long_run_m, status)
-  values ('a2300000-0000-4000-8000-000000000001',
-    'a2100000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000, 'APPROVED')$$,
-  'Athlete cannot directly insert or forge reviewed status');
-select pg_temp.rejects($$update public.half_marathon_preset_requests set status='APPROVED'$$,
-  'Athlete cannot self-approve');
-select pg_temp.rejects($$select public.review_half_marathon_preset_request(
-  (select id from public.half_marathon_preset_requests limit 1), true)$$,
-  'Athlete cannot invoke Coach review');
+  'another Athlete cannot select a preset for someone else');
 
 select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000002', true);
-select ok(public.review_half_marathon_preset_request(
-  (select id from public.half_marathon_preset_requests limit 1), true) is not null,
-  'Coach approval atomically creates a draft');
-select is((select status from public.half_marathon_preset_requests limit 1), 'APPROVED',
-  'request becomes approved');
-select is((select status from public.training_programs where name like '21K preset%'), 'DRAFT',
-  'generated program remains a draft');
+select pg_temp.rejects($$select public.select_half_marathon_preset(
+  'a2300000-0000-4000-8000-000000000001', 12, 3, 7, 20000, 8000)$$,
+  'Coach cannot create an Athlete-owned preset');
+
+select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
+select pg_temp.rejects($$select public.select_half_marathon_preset(
+  'a2300000-0000-4000-8000-000000000001', 12, 5, 6, 20000, 8000)$$,
+  'invalid five-day baseline does not create a program');
+select is((select count(*) from public.training_programs where name like '21K preset%'), 0::bigint,
+  'invalid selection is atomic');
+select ok(public.select_half_marathon_preset(
+  'a2300000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000) is not null,
+  'Athlete selects own 21K preset immediately');
+select is((select count(*) from public.half_marathon_preset_requests), 1::bigint,
+  'Athlete sees own selection');
+select is((select status from public.half_marathon_preset_requests limit 1), 'SELECTED',
+  'selection needs no review');
+select is((select reviewed_by from public.half_marathon_preset_requests limit 1), null::uuid,
+  'selection has no Coach reviewer');
+select is((select status from public.training_programs where name like '21K preset%'), 'PUBLISHED',
+  'selected program is published immediately');
+select is((select created_by from public.training_programs where name like '21K preset%'),
+  'a2100000-0000-4000-8000-000000000001'::uuid, 'Athlete owns selected program');
 select is((select count(*) from public.training_weeks week
   join public.training_programs program on program.id = week.training_program_id
-  where program.name like '21K preset%'), 12::bigint, 'all twelve weeks exist');
+  where program.name like '21K preset%' and week.planning_status = 'PUBLISHED'), 12::bigint,
+  'all twelve weeks are visible');
 select is((select count(*) from public.training_prescriptions prescription
   join public.training_weeks week on week.id = prescription.training_week_id
   join public.training_programs program on program.id = week.training_program_id
   where program.name like '21K preset%'), 36::bigint,
-  'three runs in each build week and three in race week');
+  'all scheduled runs are generated');
 select is((select week.end_date from public.training_weeks week
   join public.training_programs program on program.id = week.training_program_id
   where program.name like '21K preset%' and week.week_number = 12),
@@ -91,12 +84,12 @@ select is((select week.end_date from public.training_weeks week
 select is((select prescription.scheduled_date from public.training_prescriptions prescription
   where prescription.title = 'Half marathon race'),
   date_trunc('week', current_date)::date + 13 * 7 + 5,
-  'race prescription follows event date, not preferred long-run day');
+  'race prescription follows event date');
 select is((select count(*) from public.training_prescriptions prescription
   join public.training_weeks week on week.id = prescription.training_week_id
   where week.week_number <= 11 and prescription.training_menu = 'LONG'
     and extract(isodow from prescription.scheduled_date) = 6), 11::bigint,
-  'preferred Saturday long runs apply to the build weeks');
+  'preferred Saturday long runs apply to build weeks');
 select ok((select component.target_distance_m from public.prescription_components component
   join public.training_prescriptions prescription on prescription.id = component.prescription_id
   join public.training_weeks week on week.id = prescription.training_week_id
@@ -106,26 +99,54 @@ select ok((select component.target_distance_m from public.prescription_component
   join public.training_weeks week on week.id = prescription.training_week_id
   where week.week_number=10 and prescription.training_menu='LONG'),
   'long run reduces in taper week');
-select pg_temp.rejects($$select public.review_half_marathon_preset_request(
-  (select id from public.half_marathon_preset_requests limit 1), true)$$,
-  'a reviewed request cannot create another program');
-select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
-select pg_temp.rejects($$select public.request_half_marathon_preset(
+select pg_temp.rejects($$select public.select_half_marathon_preset(
   'a2300000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000)$$,
-  'Athlete cannot request another plan while Coach draft exists');
+  'duplicate selection cannot create another active program');
+select is((select count(*) from public.training_programs where name like '21K preset%'), 1::bigint,
+  'duplicate attempt leaves one program');
+reset role;
+insert into public.training_claims (id, athlete_id, prescription_id, status, submitted_at)
+values ('a2400000-0000-4000-8000-000000000001',
+  'a2100000-0000-4000-8000-000000000001',
+  (select id from public.training_prescriptions where title = 'Half marathon race'),
+  'SUBMITTED', now());
+insert into public.claim_validations (claim_id, automatic_result, result)
+values ('a2400000-0000-4000-8000-000000000001', 'NEEDS_REVIEW', 'NEEDS_REVIEW');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
+select ok(not public.can_review_training_claim('a2400000-0000-4000-8000-000000000001'),
+  'Athlete cannot review their own submitted claim');
+select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000002', true);
+select ok(public.can_review_training_claim('a2400000-0000-4000-8000-000000000001'),
+  'Coach can review a submitted claim from an Athlete-selected preset');
+select is((select count(*) from public.claim_validations), 1::bigint,
+  'preset claim appears in Coach review queue');
+select is((public.review_training_claim('a2400000-0000-4000-8000-000000000001',
+  'VERIFIED', null)).result, 'VERIFIED',
+  'Coach can record the final claim decision');
+select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000001', true);
+select pg_temp.rejects($$insert into public.half_marathon_preset_requests
+  (race_goal_id, athlete_id, duration_weeks, running_days, long_run_day,
+    weekly_distance_m, recent_long_run_m, status, program_id)
+  values ('a2300000-0000-4000-8000-000000000001',
+    'a2100000-0000-4000-8000-000000000001', 12, 3, 6, 25000, 8000,
+    'SELECTED', (select id from public.training_programs where name like '21K preset%'))$$,
+  'Athlete cannot forge a selection record');
+select ok(to_regprocedure('public.request_half_marathon_preset(uuid,integer,integer,integer,integer,integer)') is null,
+  'old request RPC is removed');
+select ok(to_regprocedure('public.review_half_marathon_preset_request(uuid,boolean)') is null,
+  'Coach approval RPC is removed');
 
 select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000003', true);
-select ok(public.request_half_marathon_preset(
+select is((select count(*) from public.half_marathon_preset_requests), 0::bigint,
+  'another Athlete cannot read the selection');
+select ok(public.select_half_marathon_preset(
   'a2300000-0000-4000-8000-000000000002', 16, 5, 2, 30000, 10000) is not null,
-  'second Athlete can request 16 weeks and five running days');
-select set_config('request.jwt.claim.sub', 'a2100000-0000-4000-8000-000000000002', true);
-select ok(public.review_half_marathon_preset_request(
-  (select id from public.half_marathon_preset_requests where status='PENDING'), true) is not null,
-  'Coach can generate a 16-week, five-day preset');
+  'second Athlete selects a 16-week, five-day preset');
 select is((select count(*) from public.training_weeks week
   join public.training_programs program on program.id = week.training_program_id
-  where program.name like '21K preset · Monday%'), 16::bigint,
-  '16-week option creates 16 weeks');
+  where program.name like '21K preset · Monday%' and week.planning_status = 'PUBLISHED'), 16::bigint,
+  '16-week option publishes 16 weeks');
 select is((select count(*) from public.training_prescriptions prescription
   join public.training_weeks week on week.id = prescription.training_week_id
   join public.training_programs program on program.id = week.training_program_id
@@ -137,7 +158,7 @@ select is((select count(*) from public.training_prescriptions prescription
   where program.name like '21K preset · Monday%' and week.week_number <= 15
     and prescription.training_menu='LONG'
     and extract(isodow from prescription.scheduled_date)=2), 15::bigint,
-  'Tuesday long-run preference applies throughout the 16-week build');
+  'Tuesday long-run preference applies throughout the build');
 select is((select count(*) from public.training_prescriptions prescription
   join public.training_weeks week on week.id = prescription.training_week_id
   join public.training_programs program on program.id = week.training_program_id
