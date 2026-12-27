@@ -43,7 +43,7 @@ export function RaceGoalHistory({ goals }: RaceGoalHistoryProps) {
                   </td>
                   <td className="py-4 pr-6 text-gray-700">{formatRaceDate(goal.race.event_date)}</td>
                   <td className="py-4 pr-6 font-medium text-gray-950">
-                    {formatDuration(goal.target_finish_time_sec)}
+                    {goal.target_finish_time_sec ? formatDuration(goal.target_finish_time_sec) : "Not set"}
                   </td>
                   <td className="py-4">
                     <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-700">

@@ -1,5 +1,7 @@
 # Athlete-selected 21K preset
 
+> **Digantikan** oleh [Preset Latihan Mandiri](self-serve-training-presets.md). Isi di bawah hanya riwayat.
+
 Athletes with an ACTIVE race goal of 20.9–21.2 km can request a 12, 14, or 16-week 21K starter plan. The plan starts on a Monday and ends on race day, including a partial final week when the race is not on Sunday. The selected duration must start no earlier than today. The Athlete supplies 3–5 running days per week, a preferred long-run weekday, current weekly distance, and a recent longest run. The minimum base is 20 km/week and an 8 km recent long run; five-day plans require 25 km/week.
 
 Athletes choose the preset on their Training page. `select_half_marathon_preset` checks the Athlete identity, active goal, dates, running base, and absence of another draft or published program. It locks the goal and creates the program, weeks, prescriptions, distance targets, and choice record in one transaction. The program and weeks are published before the action returns, so the Athlete can open the schedule immediately. No Coach approval is needed. Retrying the same selection cannot create a second active program.

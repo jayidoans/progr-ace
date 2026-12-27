@@ -37,7 +37,8 @@ export default async function NewTrainingClaimPage({
         </p>
         <h1 className="mt-2 text-3xl font-bold">Choose activities</h1>
         <p className="mt-3 break-words text-gray-600">
-          Select the activities that represent this workout. You can review your selection before submitting it for review.
+          Select the activities that represent this workout. You can check your selection before submitting it.
+          {data.prescription.training_week.program.evaluation_mode === "AUTOMATIC" ? " This session is scored automatically." : null}
         </p>
       </header>
 

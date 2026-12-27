@@ -81,7 +81,7 @@ export default async function CoachAthleteDetailPage({
                   <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${goal.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-700"}`}>{goal.status}</span>
                 </div>
                 <p className="mt-2 text-sm text-gray-600">Race date: {formatRaceDate(goal.raceDate)}</p>
-                <p className="mt-1 text-sm text-gray-600">Target finish: {formatDuration(goal.targetFinishTimeSec)}</p>
+                <p className="mt-1 text-sm text-gray-600">Target finish: {goal.targetFinishTimeSec ? formatDuration(goal.targetFinishTimeSec) : "Not set"}</p>
                 {goal.completedAt ? <p className="mt-1 text-xs text-gray-500">Completed {new Date(goal.completedAt).toLocaleString("en-GB")}</p> : null}
               </div>
               {canComplete ? (

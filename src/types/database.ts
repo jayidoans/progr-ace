@@ -112,7 +112,7 @@ export type Database = {
           notes: string | null
           race_id: string
           status: string
-          target_finish_time_sec: number
+          target_finish_time_sec: number | null
           updated_at: string
         }
         Insert: {
@@ -124,7 +124,7 @@ export type Database = {
           notes?: string | null
           race_id: string
           status?: string
-          target_finish_time_sec: number
+          target_finish_time_sec: number | null
           updated_at?: string
         }
         Update: {
@@ -136,7 +136,7 @@ export type Database = {
           notes?: string | null
           race_id?: string
           status?: string
-          target_finish_time_sec?: number
+          target_finish_time_sec?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -513,6 +513,7 @@ export type Database = {
           distance_m: number
           event_date: string
           id: string
+          is_personal: boolean
           location: string | null
           name: string
           updated_at: string
@@ -737,9 +738,11 @@ export type Database = {
           },
         ]
       }
-      half_marathon_preset_requests: {
+      training_preset_selections: {
         Row: {
           id: string
+          preset_code: string
+          run_days: number[] | null
           race_goal_id: string
           athlete_id: string
           duration_weeks: number
@@ -755,6 +758,8 @@ export type Database = {
         }
         Insert: {
           id?: string
+          preset_code: string
+          run_days?: number[] | null
           race_goal_id: string
           athlete_id: string
           duration_weeks: number
@@ -784,11 +789,47 @@ export type Database = {
           created_at?: string
         }
         Relationships: [
-          { foreignKeyName: "half_marathon_preset_requests_race_goal_id_fkey"; columns: ["race_goal_id"]; isOneToOne: false; referencedRelation: "athlete_race_goals"; referencedColumns: ["id"] },
-          { foreignKeyName: "half_marathon_preset_requests_athlete_id_fkey"; columns: ["athlete_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
-          { foreignKeyName: "half_marathon_preset_requests_reviewed_by_fkey"; columns: ["reviewed_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
-          { foreignKeyName: "half_marathon_preset_requests_program_id_fkey"; columns: ["program_id"]; isOneToOne: false; referencedRelation: "training_programs"; referencedColumns: ["id"] },
+          { foreignKeyName: "training_preset_selections_race_goal_id_fkey"; columns: ["race_goal_id"]; isOneToOne: false; referencedRelation: "athlete_race_goals"; referencedColumns: ["id"] },
+          { foreignKeyName: "training_preset_selections_athlete_id_fkey"; columns: ["athlete_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "training_preset_selections_reviewed_by_fkey"; columns: ["reviewed_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "training_preset_selections_program_id_fkey"; columns: ["program_id"]; isOneToOne: false; referencedRelation: "training_programs"; referencedColumns: ["id"] },
         ]
+      }
+      training_presets: {
+        Row: {
+          code: string
+          name: string
+          race_distance_m: number
+          min_distance_m: number
+          max_distance_m: number
+          min_weeks: number
+          max_weeks: number
+          min_weekly_m: number
+          min_long_run_m: number
+          four_day_min_weekly_m: number
+          five_day_min_weekly_m: number
+          reference_weekly_m: number
+          long_run_start_cap_m: number
+          long_run_max_m: number
+          sort_order: number
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      training_preset_weeks: {
+        Row: {
+          preset_code: string
+          weeks_to_race: number
+          phase: string
+          long_run_increment_m: number
+          quality_type: string
+          quality_distance_m: number
+          easy_distance_m: number
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
       }
       training_program_cancellation_requests: {
         Row: {
@@ -1037,6 +1078,7 @@ export type Database = {
           created_by: string
           description: string | null
           end_date: string
+          evaluation_mode: string
           id: string
           name: string
           race_goal_id: string
@@ -1285,7 +1327,10 @@ export type Database = {
     }
     Functions: {
       apply_training_schedule_revision: { Args: { p_preview_id: string }; Returns: string }
-      select_half_marathon_preset: { Args: { p_race_goal_id: string; p_duration_weeks: number; p_running_days: number; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
+      select_training_preset: { Args: { p_preset_code: string; p_race_goal_id: string; p_duration_weeks: number; p_run_days: number[]; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
+      create_personal_race_goal: { Args: { p_distance_m: number; p_event_date: string; p_target_finish_time_sec?: number | null }; Returns: string }
+      cancel_own_preset_program: { Args: { p_program_id: string; p_reason?: string }; Returns: string }
+      complete_own_preset_race_goal: { Args: { p_race_goal_id: string }; Returns: string }
       create_training_schedule_revision_preview: {
         Args: { p_program_id: string; p_effective_date: string; p_source_hash: string; p_payload: Json; p_summary: Json }
         Returns: string
@@ -1668,7 +1713,7 @@ export type Database = {
         Args: {
           p_notes?: string
           p_race_id: string
-          p_target_finish_time_sec: number
+          p_target_finish_time_sec: number | null
         }
         Returns: {
           athlete_id: string
@@ -1677,7 +1722,7 @@ export type Database = {
           notes: string | null
           race_id: string
           status: string
-          target_finish_time_sec: number
+          target_finish_time_sec: number | null
           updated_at: string
         }
         SetofOptions: {

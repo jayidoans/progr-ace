@@ -7,15 +7,21 @@ const optionalNotesSchema = z.preprocess(
   z.string().trim().max(2000).nullable(),
 );
 
-const targetFinishTimeSchema = z
-  .string()
-  .trim()
-  .regex(/^\d{1,3}:[0-5]\d:[0-5]\d$/)
-  .transform((value) => {
-    const [hours, minutes, seconds] = value.split(":").map(Number);
-    return hours * 3600 + minutes * 60 + seconds;
-  })
-  .pipe(z.number().int().positive().max(3599999));
+// Blank or all-zero fields mean the Athlete has no time goal.
+const targetFinishTimeSchema = z.number().int().positive().max(3599999).nullable();
+
+export function parseTargetFinishTime(formData: FormData) {
+  const [hours, minutes, seconds] = ["targetFinishHours", "targetFinishMinutes", "targetFinishSeconds"]
+    .map((name) => String(formData.get(name) ?? "").trim());
+  const parts = z.tuple([
+    z.string().regex(/^\d{0,3}$/),
+    z.string().regex(/^(?:[0-5]?\d)?$/),
+    z.string().regex(/^(?:[0-5]?\d)?$/),
+  ]).safeParse([hours, minutes, seconds]);
+  if (!parts.success) return { success: false as const };
+  const total = Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+  return targetFinishTimeSchema.safeParse(total === 0 ? null : total);
+}
 
 export const createRaceSchema = z.object({
   name: z.string().trim().min(2).max(160),

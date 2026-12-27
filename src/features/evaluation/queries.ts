@@ -187,7 +187,7 @@ export type CoachRaceGoalProgress = {
   raceName: string;
   raceDate: string;
   raceDistanceM: number;
-  targetFinishTimeSec: number;
+  targetFinishTimeSec: number | null;
   completedAt: string | null;
   currentProgram: CoachProgramOverview;
   programCount: number;

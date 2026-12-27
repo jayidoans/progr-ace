@@ -25,6 +25,7 @@ const goalWithRaceSelection = `
     event_date,
     location,
     distance_m,
+    is_personal,
     created_by,
     created_at,
     updated_at
@@ -51,7 +52,7 @@ export async function getRaceGoalPageData() {
   const { supabase, user } = await requireAuthenticatedSession();
 
   const [racesResult, activeResult, historyResult, adminRoleResult, coachRoleResult] = await Promise.all([
-    supabase.from("races").select("*").order("event_date", { ascending: true }),
+    supabase.from("races").select("*").or(`is_personal.eq.false,created_by.eq.${user.id}`).order("event_date", { ascending: true }),
     supabase
       .from("athlete_race_goals")
       .select(goalWithRaceSelection)
@@ -82,7 +83,16 @@ export async function getRaceGoalPageData() {
     (goal): goal is NonNullable<typeof goal> => goal !== null,
   );
   const raceResults = await getRaceResultsForGoals(goals.map((goal) => goal.id));
+  let hasOwnPreset = false;
+  if (activeResult.data) {
+    const presetResult = await supabase.from("training_programs").select("id")
+      .eq("race_goal_id", activeResult.data.id).eq("status", "PUBLISHED")
+      .eq("evaluation_mode", "AUTOMATIC").limit(1);
+    if (presetResult.error) throw new Error("Unable to load race goal information.");
+    hasOwnPreset = presetResult.data.length > 0;
+  }
   return {
+    hasOwnPreset,
     races: racesResult.data,
     activeGoal: activeResult.data,
     history: historyResult.data,

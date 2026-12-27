@@ -45,7 +45,7 @@ export type CoachProgramReport = {
     athleteName: string;
     raceName: string;
     raceDate: string;
-    targetFinishTimeSec: number;
+    targetFinishTimeSec: number | null;
     programStartDate: string;
     programEndDate: string;
   };

@@ -201,7 +201,7 @@ export function CoachProgramReportView({
           <h2 className="text-lg font-bold text-gray-950">Race result</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-4">
             <Metric accent="blue" label="Race day" value={formatRaceDate(context.raceDate)} />
-            <Metric accent="green" label="Initial target" value={formatDuration(context.targetFinishTimeSec)} />
+            <Metric accent="green" label="Initial target" value={context.targetFinishTimeSec ? formatDuration(context.targetFinishTimeSec) : "Not set"} />
             <Metric accent="purple" label="Actual" value={raceResult?.status === "FINISHED" && raceResult.finishTimeSec !== null ? formatDuration(raceResult.finishTimeSec) : "—"} />
             <Metric accent="blue" label="Outcome" value={raceResult ? raceResultStatusLabel(raceResult.status) : "Not recorded"} />
           </dl>

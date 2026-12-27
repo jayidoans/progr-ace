@@ -3,6 +3,7 @@ import { CreateRaceForm } from "@/src/features/race-goals/components/create-race
 import { RaceGoalForm } from "@/src/features/race-goals/components/race-goal-form";
 import { RaceGoalHistory } from "@/src/features/race-goals/components/race-goal-history";
 import { getRaceGoalPageData } from "@/src/features/race-goals/queries";
+import { completeOwnPresetGoal } from "@/src/features/training-presets/actions";
 import { RaceResultCard } from "@/src/features/race-results/components/race-result-card";
 import { getApplicationToday, getDemoEnvironment } from "@/src/features/demo/server";
 
@@ -11,6 +12,7 @@ const messages: Record<string, string> = {
   "goal-set": "Your active race goal has been set.",
   "goal-updated": "Your race goal planning details were updated.",
   "goal-cancelled": "The race goal was cancelled and preserved in history.",
+  "goal-completed": "Race goal completed. You can now set your next target.",
 };
 
 const errors: Record<string, string> = {
@@ -18,7 +20,8 @@ const errors: Record<string, string> = {
   "race-exists": "That race edition and distance already exists.",
   "race-create-failed": "The race could not be created. Please try again.",
   "race-create-forbidden": "Only an Admin or Coach may add shared race records.",
-  "invalid-goal": "Choose a race and enter the target time as HH:MM:SS.",
+  "invalid-goal": "Choose a race. Minutes and seconds must be between 0 and 59.",
+  "goal-complete-failed": "The race goal could not be completed yet.",
   "goal-switch-failed": "The active race goal could not be changed. Please try again.",
   "goal-update-failed": "The active race goal could not be updated.",
   "goal-close-failed": "The active race goal could not be closed.",
@@ -68,6 +71,13 @@ export default async function RaceGoalsPage({ searchParams }: RaceGoalsPageProps
       ) : null}
 
       <ActiveRaceGoalCard goal={data.activeGoal} readOnly={demoMode} />
+      {!demoMode && data.hasOwnPreset && data.activeGoal && today >= data.activeGoal.race.event_date ? (
+        <form action={completeOwnPresetGoal} className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+          <input name="goalId" type="hidden" value={data.activeGoal.id} />
+          <p className="text-sm text-gray-600">Race day has arrived. Completing the goal keeps your history and lets you set the next target.</p>
+          <button className="mt-4 min-h-11 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" type="submit">Mark as Completed</button>
+        </form>
+      ) : null}
       {resultGoals.length > 0 ? <section className="space-y-5"><div><h2 className="text-xl font-bold text-gray-950">Race Day results</h2><p className="mt-1 text-sm text-gray-600">Record the factual outcome separately from your Race Goal and Training Progress.</p></div>{resultGoals.map((goal) => <RaceResultCard goalId={goal.id} key={goal.id} raceDate={goal.race.event_date} raceDistanceM={goal.race.distance_m} raceGoalStatus={goal.status} raceName={goal.race.name} targetFinishTimeSec={goal.target_finish_time_sec} result={resultByGoal.get(goal.id) ?? null} canRecord={!demoMode && goal.status !== "CANCELLED" && today >= goal.race.event_date} />)}</section> : null}
       {!demoMode ? <RaceGoalForm
         activeGoal={data.activeGoal}

@@ -128,6 +128,7 @@ const trainingProgramBaseSelection = `
   end_date,
   status,
   created_by,
+  evaluation_mode,
   tracking_start_date,
   cancelled_at,
   cancelled_by,
@@ -462,13 +463,20 @@ export const getTrainingProgram = cache(async (
     canRequestCancellation:
       roles.includes("ATHLETE")
       && program.race_goal.athlete_id === user.id
-      && program.status === "PUBLISHED",
+      && program.status === "PUBLISHED"
+      && program.evaluation_mode === "COACH",
+    canCancelOwnPreset:
+      roles.includes("ATHLETE")
+      && program.race_goal.athlete_id === user.id
+      && program.status === "PUBLISHED"
+      && program.evaluation_mode === "AUTOMATIC",
     canPlan:
       program.status === "PUBLISHED"
       && activeMode !== "ATHLETE"
       && (roles.includes("ADMIN") || (roles.includes("COACH") && program.created_by === user.id)),
     canReviewCurrentWeek:
       program.status === "PUBLISHED"
+      && program.evaluation_mode === "COACH"
       && (roles.includes("ADMIN") || (roles.includes("COACH") && program.created_by === user.id)),
     canClaim: program.status === "PUBLISHED" && program.race_goal.athlete_id === user.id,
   };

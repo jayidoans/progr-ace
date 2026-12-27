@@ -43,7 +43,7 @@ export type EvaluationProgram = Pick<
   tracking_start_date?: string | null;
   cancelled_at?: string | null;
   race_goal: Pick<Tables<"athlete_race_goals">, "id" | "athlete_id" | "status"> & {
-    target_finish_time_sec: number;
+    target_finish_time_sec: number | null;
     completed_at: string | null;
     completed_by: string | null;
     athlete: Pick<Tables<"profiles">, "id" | "full_name" | "email">;

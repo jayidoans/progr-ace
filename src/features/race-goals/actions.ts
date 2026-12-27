@@ -8,6 +8,7 @@ import {
   closeRaceGoalSchema,
   completeCoachedRaceGoalSchema,
   createRaceSchema,
+  parseTargetFinishTime,
   setActiveRaceGoalSchema,
   updateActiveRaceGoalSchema,
 } from "@/src/features/race-goals/schemas";
@@ -23,12 +24,6 @@ function raceGoalPath(kind: FeedbackKind, code: string, raceId?: string) {
   }
 
   return `/dashboard/race-goals?${params.toString()}`;
-}
-
-function targetFinishTime(formData: FormData) {
-  return ["targetFinishHours", "targetFinishMinutes", "targetFinishSeconds"]
-    .map((name) => String(formData.get(name) ?? ""))
-    .join(":");
 }
 
 async function authenticatedContext() {
@@ -97,9 +92,10 @@ export async function createRace(formData: FormData) {
 }
 
 export async function setActiveRaceGoal(formData: FormData) {
+  const target = parseTargetFinishTime(formData);
   const parsed = setActiveRaceGoalSchema.safeParse({
     raceId: formData.get("raceId"),
-    targetFinishTimeSec: targetFinishTime(formData),
+    targetFinishTimeSec: target.success ? target.data : undefined,
     notes: formData.get("notes"),
   });
 
@@ -123,9 +119,10 @@ export async function setActiveRaceGoal(formData: FormData) {
 }
 
 export async function updateActiveRaceGoal(formData: FormData) {
+  const target = parseTargetFinishTime(formData);
   const parsed = updateActiveRaceGoalSchema.safeParse({
     goalId: formData.get("goalId"),
-    targetFinishTimeSec: targetFinishTime(formData),
+    targetFinishTimeSec: target.success ? target.data : undefined,
     notes: formData.get("notes"),
   });
 

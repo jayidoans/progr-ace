@@ -12,6 +12,7 @@ import {
   cancellationRequestStatusLabel,
   pendingCancellationRequest,
 } from "@/src/features/training-cancellation/presentation";
+import { cancelOwnPresetProgram } from "@/src/features/training-presets/actions";
 import { formatTrainingDate } from "@/src/features/training/format";
 import type { TrainingProgramCancellationRequest } from "@/src/features/training/queries";
 
@@ -113,6 +114,26 @@ function DirectCancellationDialog({ programId }: { programId: string }) {
   </>;
 }
 
+function OwnCancellationDialog({ programId }: { programId: string }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  return <>
+    <button className="min-h-11 rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => dialogRef.current?.showModal()} type="button">Cancel Program</button>
+    <ConfirmationDialog dialogRef={dialogRef} title="Cancel your training program?">
+      <p className="text-sm text-gray-600">This ends your self-serve plan. Your submitted sessions and results stay available, and you can then choose another plan.</p>
+      <form action={cancelOwnPresetProgram} className="space-y-5">
+        <input name="programId" type="hidden" value={programId} />
+        <label className="block text-sm font-medium text-gray-800">Reason <span className="font-normal text-gray-500">(optional)</span>
+          <textarea className={inputClass} maxLength={1000} name="reason" rows={3} />
+        </label>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button className="min-h-11 rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50" onClick={() => dialogRef.current?.close()} type="button">Keep Program</button>
+          <button className="min-h-11 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500" type="submit">Cancel Program</button>
+        </div>
+      </form>
+    </ConfirmationDialog>
+  </>;
+}
+
 function DeleteDraftDialog({ programId }: { programId: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   return <>
@@ -136,6 +157,7 @@ export function ProgramCancellationExperience({
   requests,
   athleteName,
   canRequest,
+  canCancelOwn,
   canManage,
   canDeleteDraft,
 }: {
@@ -146,19 +168,21 @@ export function ProgramCancellationExperience({
   requests: TrainingProgramCancellationRequest[];
   athleteName: string;
   canRequest: boolean;
+  canCancelOwn: boolean;
   canManage: boolean;
   canDeleteDraft: boolean;
 }) {
   const pending = pendingCancellationRequest(requests);
   const hasHistory = requests.length > 0 || status === "CANCELLED";
 
-  if (!canRequest && !canManage && !canDeleteDraft && !hasHistory) return null;
+  if (!canRequest && !canCancelOwn && !canManage && !canDeleteDraft && !hasHistory) return null;
 
   return <section aria-label="Program management" className="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:p-6">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div><h2 className="text-xl font-bold text-gray-950">Program management</h2><p className="mt-1 text-sm text-gray-600">Manage this training program while keeping its history available.</p></div>
       <div className="flex flex-wrap gap-3">
         {canDeleteDraft ? <DeleteDraftDialog programId={programId} /> : null}
+        {canCancelOwn ? <OwnCancellationDialog programId={programId} /> : null}
         {canRequest && !pending ? <RequestCancellationDialog programId={programId} /> : null}
         {canManage && pending ? <><ReviewRequestDialog decision="DECLINED" programId={programId} request={pending} /><ReviewRequestDialog decision="APPROVED" programId={programId} request={pending} /></> : null}
         {canManage && !pending ? <DirectCancellationDialog programId={programId} /> : null}

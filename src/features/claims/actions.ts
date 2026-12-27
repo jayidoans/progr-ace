@@ -30,6 +30,13 @@ function refreshClaimViews(programId?: string, claimId?: string) {
   if (claimId) revalidatePath(`/dashboard/claims/${claimId}`);
 }
 
+function submitError(error: { message: string }) {
+  if (error.message.includes("PRESET_EVIDENCE_SPORT")) return "preset-sport";
+  if (error.message.includes("PRESET_EVIDENCE_METRIC")) return "preset-metric";
+  if (error.message.includes("PRESET_EVIDENCE_DATE")) return "preset-date";
+  return "claim-submit-failed";
+}
+
 function evidenceError(error: { code?: string } | null) {
   return error?.code === "23505" ? "evidence-already-used" : "evidence-add-failed";
 }
@@ -102,7 +109,7 @@ export async function submitClaimWithNote(formData: FormData) {
 
   const { supabase } = await claimContext();
   const { error } = await supabase.rpc("submit_training_claim", { p_claim_id: parsed.data.claimId });
-  if (error) redirect(`/dashboard/claims/${parsed.data.claimId}?error=claim-submit-failed`);
+  if (error) redirect(`/dashboard/claims/${parsed.data.claimId}?error=${submitError(error)}`);
   refreshClaimViews(undefined, parsed.data.claimId);
   redirect(`/dashboard/claims/${parsed.data.claimId}?message=submitted`);
 }
@@ -157,7 +164,7 @@ export async function submitClaim(formData: FormData) {
   if (!claimId.success) redirect("/dashboard/training?error=invalid-claim");
   const { supabase } = await claimContext();
   const { error } = await supabase.rpc("submit_training_claim", { p_claim_id: claimId.data });
-  if (error) redirect(`/dashboard/claims/${claimId.data}?error=claim-submit-failed`);
+  if (error) redirect(`/dashboard/claims/${claimId.data}?error=${submitError(error)}`);
   refreshClaimViews(undefined, claimId.data);
   redirect(`/dashboard/claims/${claimId.data}?message=submitted`);
 }

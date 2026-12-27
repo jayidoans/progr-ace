@@ -27,6 +27,9 @@ const errors: Record<string, string> = {
   "evidence-already-used": "That activity is already part of another training session.",
   "evidence-remove-failed": "The activity could not be removed from this draft.",
   "claim-submit-failed": "The training session couldn't be submitted. Add at least one activity and try again.",
+  "preset-sport": "This session can only be submitted with running activities. Remove the other evidence and try again.",
+  "preset-metric": "Every selected activity needs a distance before this session can be submitted.",
+  "preset-date": "Every selected activity must be within one day of the scheduled date.",
 };
 
 export default async function TrainingClaimPage({
@@ -116,6 +119,13 @@ export default async function TrainingClaimPage({
           </div>
         </div>
       </section>
+
+      {isDraft && claim.prescription.training_week.program.evaluation_mode === "AUTOMATIC" ? (
+        <p className="rounded-md bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+          Scored automatically: at least 90% of the target is Verified, 50–89% is Partial, and less is
+          Rejected. Use running activities dated within one day of the session. You can submit once.
+        </p>
+      ) : null}
 
       {claim.validation ? <ValidationSummary validation={claim.validation} /> : null}
 

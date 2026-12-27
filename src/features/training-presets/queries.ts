@@ -2,30 +2,41 @@ import "server-only";
 
 import { requireAuthenticatedSession } from "@/src/features/auth/session";
 import { getApplicationToday } from "@/src/features/demo/server";
-import { HALF_MARATHON_DURATIONS, isHalfMarathonGoalEligible } from "./half-marathon";
+import { availableDurations, presetForDistance } from "./preset";
 
-export async function getHalfMarathonPresetData(isAuthor: boolean) {
+export async function getTrainingPresetData(isAuthor: boolean) {
+  if (isAuthor) return null;
   const { supabase, user } = await requireAuthenticatedSession("/dashboard/training");
-  if (isAuthor) {
-    return { goal: null, availableWeeks: [] as number[], selectedProgramId: null };
+  const today = getApplicationToday();
+
+  const [presetsResult, goalResult, racesResult] = await Promise.all([
+    supabase.from("training_presets").select("*").order("sort_order"),
+    supabase.from("athlete_race_goals")
+      .select("id, race:races (name, event_date, distance_m)")
+      .eq("athlete_id", user.id).eq("status", "ACTIVE").maybeSingle(),
+    supabase.from("races")
+      .select("id, name, event_date, distance_m")
+      .eq("is_personal", false).gt("event_date", today)
+      .order("event_date").limit(100),
+  ]);
+  if (presetsResult.error || goalResult.error || racesResult.error) {
+    throw new Error("Unable to load training presets.");
   }
 
-  const [goalResult, selectionResult] = await Promise.all([
-    supabase.from("athlete_race_goals")
-      .select("id, status, race:races (name, event_date, distance_m)")
-      .eq("athlete_id", user.id).eq("status", "ACTIVE").maybeSingle(),
-    supabase.from("half_marathon_preset_requests")
-      .select("race_goal_id, program_id")
-      .eq("athlete_id", user.id).eq("status", "SELECTED")
-      .order("created_at", { ascending: false }).limit(50),
-  ]);
-  if (goalResult.error || selectionResult.error) throw new Error("Unable to load 21K preset choices.");
+  const presets = presetsResult.data;
   const goal = goalResult.data;
+  const preset = goal ? presetForDistance(presets, goal.race.distance_m) : null;
   return {
+    presets,
+    today,
     goal,
-    availableWeeks: goal
-      ? HALF_MARATHON_DURATIONS.filter((weeks) => isHalfMarathonGoalEligible(goal, getApplicationToday(), weeks))
-      : [] as number[],
-    selectedProgramId: selectionResult.data.find((item) => item.race_goal_id === goal?.id)?.program_id ?? null,
+    preset,
+    durations: goal && preset ? availableDurations(preset, goal.race.event_date, today) : [],
+    races: racesResult.data.filter((race) => {
+      const match = presetForDistance(presets, race.distance_m);
+      return match !== null && availableDurations(match, race.event_date, today).length > 0;
+    }),
   };
 }
+
+export type TrainingPresetData = NonNullable<Awaited<ReturnType<typeof getTrainingPresetData>>>;

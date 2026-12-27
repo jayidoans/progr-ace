@@ -23,7 +23,7 @@ export function ActiveRaceGoalCard({ goal, readOnly = false }: ActiveRaceGoalCar
         </p>
         <h2 className="mt-2 text-xl font-bold text-gray-950">No target race yet</h2>
         <p className="mt-2 text-sm text-gray-600">
-          Choose the event you are preparing for and set a target finish time.
+          Choose the event you are preparing for with an optional target finish time.
         </p>
         {!readOnly ? (
           <Link
@@ -69,13 +69,13 @@ export function ActiveRaceGoalCard({ goal, readOnly = false }: ActiveRaceGoalCar
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Target finish</dt>
           <dd className="mt-1 font-semibold text-gray-950">
-            {formatDuration(goal.target_finish_time_sec)}
+            {goal.target_finish_time_sec ? formatDuration(goal.target_finish_time_sec) : "Not set"}
           </dd>
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Target pace</dt>
           <dd className="mt-1 font-semibold text-gray-950">
-            {formatPace(goal.race.distance_m, goal.target_finish_time_sec)}
+            {goal.target_finish_time_sec ? formatPace(goal.race.distance_m, goal.target_finish_time_sec) : "Not set"}
           </dd>
           <dd className="text-sm text-gray-600">Derived, not stored</dd>
         </div>
