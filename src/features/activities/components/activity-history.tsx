@@ -51,7 +51,7 @@ export function ActivityHistory({ activities, today }: ActivityHistoryProps) {
 
   return (
     <section className="space-y-5" aria-label="Activity history">
-      <div className="flex flex-wrap gap-3 rounded-2xl bg-surface p-4 border border-line">
+      <div className="flex flex-wrap gap-3">
         <label className="min-w-44 flex-1 text-sm font-semibold text-ink">
           Claim status
           <select className="mt-2 min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 text-sm font-normal" onChange={(event) => setClaimFilter(event.target.value as ActivityClaimFilter)} value={claimFilter}>
@@ -102,10 +102,14 @@ function ActivityWeekGroups({
     {hasPreviousGroups ? <LoadWeeksButton direction="Previous" onClick={onLoadPrevious} /> : null}
     {visibleGroups.map((group, index) => {
       const isAnchor = firstVisible + index === anchor.index;
-      return <section className={`rounded-2xl bg-surface p-5 border ${isAnchor && anchor.context === "CURRENT" ? "border-accent" : "border-line"}`} id={`activity-week-${group.id}`} key={group.id}>
-        {isAnchor ? <p className="text-xs font-semibold text-accent">{context}</p> : null}
-        <h2 className="text-lg font-semibold text-ink">{formatTrainingWeekRange(group.startDate, group.endDate)}</h2>
-        <div className="mt-4 space-y-4">{group.activities.map((activity) => <ActivitySummary activity={activity} key={activity.id} />)}</div>
+      const kilometres = group.activities.reduce((total, activity) => total + (activity.sport_type === "RUNNING" ? activity.distance_m ?? 0 : 0), 0) / 1000;
+      return <section id={`activity-week-${group.id}`} key={group.id}>
+        {isAnchor ? <p className="mb-1 text-xs text-muted">{context}</p> : null}
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-semibold">{formatTrainingWeekRange(group.startDate, group.endDate)}</h2>
+          <p className="text-sm tabular-nums text-muted"><span className="text-lg font-semibold text-ink">{kilometres.toLocaleString("en-GB", { maximumFractionDigits: 1 })}</span> km run</p>
+        </div>
+        <div className={`mt-2 divide-y divide-line rounded-2xl border bg-surface px-4 ${isAnchor && anchor.context === "CURRENT" ? "border-accent" : "border-line"}`}>{group.activities.map((activity) => <ActivitySummary activity={activity} key={activity.id} />)}</div>
       </section>;
     })}
     {hasNextGroups ? <LoadWeeksButton direction="Next" onClick={onLoadNext} /> : null}
@@ -117,5 +121,5 @@ function LoadWeeksButton({ direction, onClick }: { direction: "Next" | "Previous
 }
 
 function EmptyActivities({ description, title }: { description: string; title: string }) {
-  return <section className="rounded-2xl bg-surface p-8 text-center border border-line"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></section>;
+  return <section className="rounded-2xl bg-surface p-8 text-center border border-line"><h2 className="font-serif text-2xl">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></section>;
 }

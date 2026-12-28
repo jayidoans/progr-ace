@@ -75,6 +75,13 @@ Mengacu pada aturan [emilkowalski/skills](https://github.com/emilkowalski/skills
 - Istilah status sama di semua halaman.
 - Bahasa antarmuka: Inggris.
 
+## Komponen bersama
+
+Pakai dari `src/features/ui/kit.tsx`: `PageHeader`, `InsightCard` (satu angka, satu visual kecil), `ProgressRing`, `DotLoader`, `primaryButton`, `outlineButton`. Untuk daftar orang dan status pakai `Avatar` dan `ComplianceBar` di `src/features/coaching/components/coach-ui.tsx`.
+
+- Daftar memakai baris dengan garis pemisah, bukan kisi kartu.
+- Teks panduan untuk onboarding, keadaan kosong, dan catatan manusia memakai `font-serif`. Bukan untuk label atau data.
+
 ## Belum diterapkan
 
-Komponen bersama untuk tombol, kartu, dan badge status; loader dot matrix; transisi modal dan toast. Halaman selain Training sudah memakai token dan font baru, tetapi tata letaknya belum didesain ulang menjadi "satu fokus per layar".
+Transisi modal dan toast; grafik minggu di halaman program Coach masih gaya batang lama.

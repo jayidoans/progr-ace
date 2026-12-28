@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ProgressRing } from "@/src/features/ui/kit";
 import { validationLabel } from "@/src/features/validation/format";
 import type { AthleteWeek } from "../athlete-week";
 import { addDays } from "../athlete-week-model";
@@ -32,22 +33,6 @@ function relativeDay(date: string, today: string) {
   if (date === addDays(today, -1)) return "Yesterday";
   if (date === addDays(today, 1)) return "Tomorrow";
   return dateLabel(date, { weekday: "long", day: "numeric", month: "long" });
-}
-
-function ResultRing({ ratio, size = "h-24 w-24" }: { ratio: number; size?: string }) {
-  const circumference = 2 * Math.PI * 42;
-  return (
-    <svg aria-hidden="true" className={`${size} shrink-0`} viewBox="0 0 100 100">
-      <circle className="stroke-line" cx="50" cy="50" fill="none" r="42" strokeWidth="9" />
-      <circle
-        className="stroke-accent" cx="50" cy="50" fill="none" r="42" strokeLinecap="round" strokeWidth="9"
-        strokeDasharray={`${Math.min(ratio, 1) * circumference} ${circumference}`} transform="rotate(-90 50 50)"
-      />
-      <text className="fill-ink text-[22px] font-semibold tabular-nums" dominantBaseline="central" textAnchor="middle" x="50" y="50">
-        {Math.round(ratio * 100)}%
-      </text>
-    </svg>
-  );
 }
 
 export function AthleteWeekView({ week, programId, automatic, readOnly }: {
@@ -94,7 +79,7 @@ export function AthleteWeekView({ week, programId, automatic, readOnly }: {
                 </p>
               ) : null}
             </div>
-            {hasResult && focus.scored ? <ResultRing ratio={focus.scored.actualM / focus.scored.targetM} /> : null}
+            {hasResult && focus.scored ? <ProgressRing ratio={focus.scored.actualM / focus.scored.targetM} /> : null}
           </div>
         )}
         {focus && (canLog || (hasResult && !readOnly)) ? (
@@ -115,7 +100,7 @@ export function AthleteWeekView({ week, programId, automatic, readOnly }: {
 
       {latest?.scored ? (
         <Link className="pa-press flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 sm:px-6" href={href(latest.id)}>
-          <ResultRing ratio={latest.scored.actualM / latest.scored.targetM} size="h-14 w-14" />
+          <ProgressRing ratio={latest.scored.actualM / latest.scored.targetM} size="h-14 w-14" />
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{relativeDay(latest.date, today)} · {latest.title}</span>
             <span className="block text-sm tabular-nums text-muted">

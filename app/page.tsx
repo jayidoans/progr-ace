@@ -7,6 +7,7 @@ import { DemoEntry } from "@/src/features/demo/demo-entry";
 import { isDemoDeployment } from "@/src/features/demo/server";
 import { getHomepageActions } from "@/src/features/home/presentation";
 import { formatTrainingDate } from "@/src/features/training/format";
+import { outlineButton, primaryButton, ProgressRing } from "@/src/features/ui/kit";
 import { getHomepageTrainingPrograms } from "@/src/features/training/queries";
 
 export default async function Home({
@@ -66,36 +67,41 @@ export default async function Home({
 
       <main>
         <section className="border-b border-line">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
-            <p className="text-sm font-semibold text-muted">ProgrACE</p>
-            <h1 className="mt-5 max-w-4xl text-2xl font-semibold sm:text-6xl lg:text-7xl tracking-tight">
-              Train with purpose.
-              <span className="block text-accent">Progress with evidence.</span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
-              Follow structured training, record your effort, and move consistently toward your race goal.
-            </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent hover:opacity-90"
-                href={actions.primary.href}
-              >
-                {actions.primary.label}
-              </Link>
-              <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line-strong px-6 py-3 font-semibold text-ink hover:bg-sunken"
-                href={actions.secondary.href}
-              >
-                {actions.secondary.label}
-              </Link>
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
+                Train with purpose.
+                <span className="block text-accent">Progress with evidence.</span>
+              </h1>
+              <p className="mt-6 max-w-xl font-serif text-xl text-muted">
+                Follow a plan from your coach or start your own, record each run, and see exactly how close you got.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link className={primaryButton} href={actions.primary.href}>{actions.primary.label}</Link>
+                <Link className={outlineButton} href={actions.secondary.href}>{actions.secondary.label}</Link>
+              </div>
             </div>
+            <figure aria-label="Example of a scored session" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+              <figcaption className="text-xs text-muted">Example session</figcaption>
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-6xl font-semibold tracking-tight tabular-nums">7<span className="ml-1 text-2xl font-medium text-muted">km</span></p>
+                  <p className="text-xl font-semibold">Long run</p>
+                  <p className="mt-2 text-sm font-semibold text-accent">Verified<span className="font-normal text-ink"> · 6.4 of 7 km</span></p>
+                </div>
+                <ProgressRing ratio={0.91} />
+              </div>
+              <div aria-hidden="true" className="mt-6 flex flex-wrap gap-1.5">
+                {Array.from({ length: 12 }, (_, index) => <span className={`size-2.5 rounded-full ${index < 5 ? "bg-accent" : "bg-line"}`} key={index} />)}
+              </div>
+              <p className="mt-2 text-xs text-muted">Week 5 of 12</p>
+            </figure>
           </div>
         </section>
 
         <section>
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-accent">Structured progress</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight">Available Training Programs</h2>
               <p className="mt-3 text-muted">
                 Explore structured training programs built around your race goals.
@@ -123,7 +129,6 @@ export default async function Home({
                     className="flex min-w-0 flex-col rounded-2xl bg-surface p-5 border border-line"
                     key={program.id}
                   >
-                    <p className="text-xs font-semibold text-accent">Published program</p>
                     <h3 className="mt-2 break-words text-xl font-semibold">{program.name}</h3>
                     <p className="mt-3 text-sm font-semibold text-ink">
                       {program.race_goal.race.name} · {formatDistance(program.race_goal.race.distance_m)}

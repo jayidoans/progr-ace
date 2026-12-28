@@ -17,7 +17,7 @@ export function ResearchSurveyForm() {
   if (state.submitted) return <SurveyComplete />;
 
   return <form action={formAction} className="space-y-6">
-    <div aria-label="Survey progress" className="rounded-2xl bg-surface p-4 border border-line">
+    <div aria-label="Survey progress" className="sticky top-2 z-10 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold text-ink">Progress jawaban</span><span className="font-semibold text-accent">{answered} / 19</span></div>
       <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(answered / 19) * 100}%` }} /></div>
     </div>

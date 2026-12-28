@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { isDemoDeployment } from "@/src/features/demo/server";
+import { PageHeader } from "@/src/features/ui/kit";
 
 import { ActivityEvidenceCard } from "@/src/features/claims/components/activity-evidence-card";
 import { formatComponent, formatTrainingDate } from "@/src/features/training/format";
@@ -28,16 +28,12 @@ export default async function ValidationReviewPage({
   const prescription = review.claim.prescription;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-7">
-      <header>
-        <Link className="text-sm font-semibold text-accent" href="/dashboard/validation">
-          ← Review queue
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{prescription.title}</h1>
-        <p className="mt-2 text-muted">
-          {review.claim.athlete.full_name ?? review.claim.athlete.email ?? "Athlete"} · {prescription.training_week.program.name}
-        </p>
-      </header>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader
+        back={{ href: "/dashboard/validation", label: "Review queue" }}
+        description={<>{review.claim.athlete.full_name ?? review.claim.athlete.email ?? "Athlete"} · {prescription.training_week.program.name} · Week {prescription.training_week.week_number} · {formatTrainingDate(prescription.scheduled_date)}</>}
+        title={prescription.title}
+      />
 
       {feedback.message ? (
         <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">
@@ -50,38 +46,19 @@ export default async function ValidationReviewPage({
         </p>
       ) : null}
 
-      <section className="rounded-2xl bg-surface p-6 border border-line">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div><p className="text-sm text-muted">Race goal</p><p className="font-semibold">{prescription.training_week.program.race_goal.race.name}</p></div>
-          <div><p className="text-sm text-muted">Training week</p><p className="font-semibold">Week {prescription.training_week.week_number} · {prescription.training_week.phase}</p></div>
-          <div><p className="text-sm text-muted">Scheduled date</p><p className="font-semibold">{formatTrainingDate(prescription.scheduled_date)}</p></div>
-        </div>
-        <div className="mt-5 border-t border-line pt-5">
-          <p className="text-xs font-semibold text-accent">{prescription.training_menu}</p>
-          <div className="mt-2 space-y-1">
-            {prescription.components.map((component) => (
-              <p className="text-sm text-ink" key={component.id}>{formatComponent(component)}</p>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ValidationSummary validation={review} />
 
-      <section className="rounded-2xl bg-surface p-6 border border-line">
-        <h2 className="text-xl font-semibold">Submitted evidence</h2>
-        <div className="mt-5 space-y-3">
+      <section aria-labelledby="evidence-heading">
+        <h2 className="text-base font-semibold" id="evidence-heading">Submitted evidence</h2>
+        <p className="text-sm text-muted">Planned: {prescription.components.map((component) => formatComponent(component)).join(" · ")}</p>
+        <div className="mt-3 space-y-3">
           {review.claim.evidence.map((evidence) => (
             <ActivityEvidenceCard activity={evidence.activity} key={evidence.id} showNote />
           ))}
         </div>
-        <div className="mt-5 border-t border-line pt-5">
-          <p className="text-sm font-semibold">Training note</p>
-          <p className="mt-2 whitespace-pre-wrap text-sm text-ink">
-            {review.claim.athlete_note ?? "No Claim Note."}
-          </p>
-        </div>
+        {review.claim.athlete_note ? <blockquote className="mt-4 whitespace-pre-wrap font-serif text-lg">“{review.claim.athlete_note}”</blockquote> : null}
       </section>
 
-      <ValidationSummary validation={review} />
       {demoMode ? (
         <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
           Coach decisions are read-only in this synthetic demonstration.

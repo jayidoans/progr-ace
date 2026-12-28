@@ -96,27 +96,25 @@ export function WeeklyTrainingCalendar({
             Training for this week has not been published yet.
           </p>
         )
-      ) : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+      ) : <ol className="mt-4 divide-y divide-line border-t border-line">
         {days.map((day) => (
-          <div className={`min-h-36 rounded-xl border p-3 ${day.isAfterCancellation ? "border-line bg-sunken text-muted" : "border-line"}`} key={day.isoDate}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-muted">{day.label}</span>
-              <span className="text-xs text-muted">{day.day}</span>
+          <li className={`flex gap-3 py-3 ${day.isAfterCancellation ? "text-muted" : ""}`} key={day.isoDate}>
+            <div className={`flex w-12 shrink-0 flex-col items-center self-start rounded-xl py-1.5 ${day.isoDate === today ? "bg-accent text-on-accent" : day.prescriptions.length ? "bg-accent-soft" : "bg-sunken"}`}>
+              <span className="text-[10px] font-semibold">{day.label}</span>
+              <span className="text-lg font-semibold tabular-nums">{day.day}</span>
             </div>
+            <div className="min-w-0 flex-1 self-center">
             {day.prescriptions.length === 0 ? (
-              day.isAfterCancellation ? <p className="mt-5 text-sm font-medium text-muted">No active training after program ended</p> :
-              <p className="mt-5 text-sm font-medium text-muted">
+              day.isAfterCancellation ? <p className="text-sm text-muted">No active training after program ended</p> :
+              <p className="text-sm text-muted">
                 {week.planning_status === "PUBLISHED" ? "Rest day" : "No session yet"}
               </p>
             ) : (
-              <div className="mt-3 space-y-3">
+              <div className="space-y-3">
                 {day.prescriptions.map((prescription) => (
                   <div key={prescription.id}>
                     {isAfterCancellationBoundary(prescription.scheduled_date, cancelledAt) ? <p className="text-xs font-semibold text-muted">Planned before cancellation</p> : null}
-                    <span className="rounded-lg bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">
-                      {prescription.training_menu}
-                    </span>
-                    <p className="mt-2 text-sm font-semibold text-ink">{prescription.title}</p>
+                    <p className="text-sm font-semibold">{prescription.title} <span className="ml-1 text-xs font-medium text-muted">{prescription.training_menu.replaceAll("_", " ").toLowerCase()}</span></p>
                     {prescription.components.map((component) => (
                       <p className="mt-1 text-xs leading-5 text-muted" key={component.id}>
                         {formatComponent(component)}
@@ -180,9 +178,10 @@ export function WeeklyTrainingCalendar({
                 ))}
               </div>
             )}
-          </div>
+            </div>
+          </li>
         ))}
-      </div>}
+      </ol>}
       {canReviewWeek ? (
         <CoachCurrentWeekReview isCurrentWeek={isCurrentCalendarWeek} programId={programId} week={week} />
       ) : null}

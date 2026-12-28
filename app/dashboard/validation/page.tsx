@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import { Avatar, primaryButton } from "@/src/features/coaching/components/coach-ui";
+import { EvaluationStateBadge } from "@/src/features/evaluation/components/status-summary";
 import { formatTrainingDate } from "@/src/features/training/format";
-import { validationLabel } from "@/src/features/validation/format";
 import { getValidationReviewQueue } from "@/src/features/validation/queries";
 
 export default async function ValidationQueuePage() {
@@ -14,16 +15,18 @@ export default async function ValidationQueuePage() {
   );
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Coach review queue</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          Review submitted training sessions that need your attention and revisit previously resolved results.
-        </p>
+    <div className="mx-auto max-w-3xl space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
+          <p className="mt-2 text-6xl font-semibold tracking-tight tabular-nums">{unresolved.length}</p>
+          <p className="text-sm text-muted">{unresolved.length === 1 ? "session waiting" : "sessions waiting"}</p>
+        </div>
+        {unresolved[0] ? <Link className={primaryButton} href={`/dashboard/validation/${unresolved[0].claim_id}`}>Review next session</Link> : null}
       </header>
 
-      <ReviewList empty="You're all caught up. There are no training sessions waiting for review." reviews={unresolved} title="Needs review" />
-      <ReviewList empty="No resolved training sessions yet." reviews={resolved} title="Resolved sessions" />
+      <ReviewList empty="You're all caught up." reviews={unresolved} title="Needs review" />
+      <ReviewList empty="No resolved training sessions yet." reviews={resolved} title="Resolved" />
     </div>
   );
 }
@@ -38,38 +41,31 @@ function ReviewList({
   title: string;
 }) {
   return (
-    <section className="rounded-2xl bg-surface p-6 border border-line">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    <section>
+      <h2 className="text-base font-semibold">{title}</h2>
       {reviews.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">{empty}</p>
+        <p className="mt-3 text-sm text-muted">{empty}</p>
       ) : (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {reviews.map((review) => (
-            <Link
-              className="rounded-2xl border border-line p-4 hover:border-line-strong"
-              href={`/dashboard/validation/${review.claim_id}`}
-              key={review.id}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-accent">
-                    {review.claim.prescription.training_menu}
-                  </p>
-                  <h3 className="mt-1 font-semibold">{review.claim.prescription.title}</h3>
-                </div>
-                <span className="rounded-full bg-sunken px-2.5 py-1 text-xs font-semibold text-ink">
-                  {validationLabel(review.result)}
-                </span>
-              </div>
-              <p className="mt-3 text-sm text-muted">
-                {review.claim.athlete.full_name ?? review.claim.athlete.email ?? "Athlete"}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                {review.claim.prescription.training_week.program.name} · {formatTrainingDate(review.claim.prescription.scheduled_date)}
-              </p>
-            </Link>
-          ))}
-        </div>
+        <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+          {reviews.map((review) => {
+            const athlete = review.claim.athlete.full_name ?? review.claim.athlete.email ?? "Athlete";
+            return (
+              <li key={review.id}>
+                <Link className="flex items-center gap-3 p-4" href={`/dashboard/validation/${review.claim_id}`}>
+                  <Avatar name={athlete} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{athlete}</span>
+                    <span className="block truncate text-sm">{review.claim.prescription.title}</span>
+                    <span className="block truncate text-xs text-muted">
+                      {review.claim.prescription.training_week.program.name} · {formatTrainingDate(review.claim.prescription.scheduled_date)}
+                    </span>
+                  </span>
+                  <EvaluationStateBadge state={review.result} />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

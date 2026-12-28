@@ -1,3 +1,5 @@
+import { DotLoader } from "@/src/features/ui/kit";
+
 function SkeletonBar({ className = "" }: { className?: string }) {
   return <div aria-hidden="true" className={`loading-shimmer rounded-xl ${className}`} />;
 }
@@ -5,6 +7,7 @@ function SkeletonBar({ className = "" }: { className?: string }) {
 function LoadingContent({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={embedded ? "pb-4" : "mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10"}>
+      <div className="mb-5"><DotLoader /></div>
       <div className="space-y-3" aria-hidden="true">
         <SkeletonBar className="h-3 w-24" />
         <SkeletonBar className="h-8 w-48 max-w-full sm:w-72" />

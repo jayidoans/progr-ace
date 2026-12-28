@@ -177,9 +177,9 @@ export function ProgramCancellationExperience({
 
   if (!canRequest && !canCancelOwn && !canManage && !canDeleteDraft && !hasHistory) return null;
 
-  return <section aria-label="Program management" className="space-y-4 rounded-2xl bg-surface p-5 border border-line sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h2 className="text-xl font-semibold text-ink">Program management</h2><p className="mt-1 text-sm text-muted">Manage this training program while keeping its history available.</p></div>
+  return <section aria-label="Program management" className={pending || status === "CANCELLED" ? "space-y-4 rounded-2xl border border-line bg-surface p-5" : "space-y-4 border-t border-line pt-5"}>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-sm font-semibold text-ink">Program management</h2><p className="text-xs text-muted">History is kept either way.</p></div>
       <div className="flex flex-wrap gap-3">
         {canDeleteDraft ? <DeleteDraftDialog programId={programId} /> : null}
         {canCancelOwn ? <OwnCancellationDialog programId={programId} /> : null}

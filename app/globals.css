@@ -122,3 +122,8 @@ button:not(:disabled):active { transform: scale(0.97); }
   .pa-press, button:not(:disabled) { transition: none; }
   .pa-press:active, button:not(:disabled):active { transform: none; }
 }
+
+/* Dot-matrix loader: a slow diagonal wave. */
+@keyframes pa-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+.pa-dot { animation: pa-dot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pa-dot { animation: none; } }

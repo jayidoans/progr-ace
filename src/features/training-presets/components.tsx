@@ -18,7 +18,7 @@ export function TrainingPresetSection({ data, readOnly, currentProgramId }: {
   const { goal, preset, durations } = data;
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
-      <h2 className="text-xl font-semibold">Train on your own</h2>
+      <h2 className="font-serif text-2xl">Your plan, on your days.</h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Pick a 5K, 10K, or 21K starter plan. Your schedule is ready immediately and every submitted
         session is scored automatically, with no Coach review.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { isDemoDeployment } from "@/src/features/demo/server";
 
-import { TrainingImportForm } from "@/src/features/training-import/components";
+import { CoachTrainingView } from "@/src/features/coaching/components/coach-training-view";
 import { formatTrainingDate } from "@/src/features/training/format";
 import { getTrainingDashboardData } from "@/src/features/training/queries";
 import { getTrainingPresetData } from "@/src/features/training-presets/queries";
@@ -130,22 +130,14 @@ export default async function TrainingPage({
   }
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Training programs</h1>
-          <p className="mt-3 max-w-2xl text-muted">Create and manage structured training plans to guide athletes toward their race goals.</p>
-        </div>
-        {data.isAuthor && !demoMode ? <div className="flex flex-wrap gap-3"><Link className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent" href="/dashboard/training/new">Create Program</Link><Link className="rounded-xl border border-accent px-4 py-2 text-sm font-semibold text-accent" href="/dashboard/training/template">Download XLSX Template</Link></div> : null}
-      </header>
-      {errorBanner}
-      {messageBanner}
-      <section className="rounded-2xl bg-surface p-6 border border-line">
-        <h2 className="text-xl font-semibold">My Programs</h2>
-        {visiblePrograms.length === 0 ? <p className="mt-4 text-sm text-muted">You have not created a training program yet. Choose an athlete&apos;s active race goal to start planning.</p> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{visiblePrograms.map((program) => <Link className="rounded-2xl border border-line p-4 hover:border-line-strong" href={`/dashboard/training/${program.id}`} key={program.id}><div className="flex justify-between gap-3"><h3 className="font-semibold">{program.name}</h3><span className={`text-xs font-semibold ${program.status === "CANCELLED" ? "text-ink" : "text-accent"}`}>{program.status === "CANCELLED" ? "Cancelled" : program.status === "ARCHIVED" ? "Archived" : program.status === "DRAFT" ? "Draft" : "Published"}</span></div><p className="mt-2 text-sm text-muted">{program.race_goal.athlete.full_name ?? "Athlete"} · {program.race_goal.race.name}</p><p className="mt-1 text-xs text-muted">{formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}</p></Link>)}</div>}
-      </section>
-      {data.isAuthor ? <section className="rounded-2xl bg-surface p-6 border border-line"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-semibold">Athletes with active race goals</h2><p className="mt-2 text-sm text-muted">Athletes without a published program are shown first.</p></div><Link className="text-sm font-semibold text-accent hover:opacity-80" href="/dashboard/race-goals">View race goals →</Link></div>{activeGoals.length === 0 ? <p className="mt-4 text-sm text-muted">Athletes appear here after they choose you as their coach and set a race goal.</p> : <div className="mt-5 grid gap-4 sm:grid-cols-2">{activeGoals.map((goal) => { const program = activeProgramByGoal.get(goal.id); return <div className="rounded-2xl border border-line p-4" key={goal.id}><p className="font-semibold">{goal.athlete.full_name ?? goal.athlete.email ?? "Athlete"}</p><p className="mt-1 text-sm text-muted">{goal.race.name}</p><p className="mt-1 text-xs text-muted">Race date: {formatTrainingDate(goal.race.event_date)}</p>{program ? <Link className="mt-4 inline-flex rounded-xl border border-accent px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/dashboard/training/${program.id}`}>Evaluate Training Program</Link> : <Link className="mt-4 inline-flex rounded-xl border border-accent px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/dashboard/training/new?raceGoalId=${goal.id}`}>Create training program</Link>}</div>; })}</div>}</section> : null}
-      {data.isAuthor && !demoMode ? <section className="rounded-2xl bg-surface p-6 border border-line"><h2 className="text-xl font-semibold">Import training plan</h2><p className="mt-2 text-sm text-muted">Upload your Excel plan, review the sessions, and confirm when everything looks right.</p><div className="mt-6"><TrainingImportForm raceGoals={data.raceGoals} /></div></section> : null}
-    </div>
+    <CoachTrainingView
+      activeGoals={activeGoals}
+      activeProgramByGoal={activeProgramByGoal}
+      canImport={!demoMode}
+      errorBanner={errorBanner}
+      messageBanner={messageBanner}
+      raceGoals={data.raceGoals}
+      visiblePrograms={visiblePrograms}
+    />
   );
 }

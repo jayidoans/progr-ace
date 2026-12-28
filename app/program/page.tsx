@@ -5,51 +5,22 @@ import Link from "next/link";
 export default function Program() {
   return (
     <div className="min-h-screen flex flex-col font-[family-name:var(--font-geist-sans)]">
-      {/* Navigation Bar */}
-      <nav className="bg-surface shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div className="flex-shrink-0 flex items-center">
-              <Image
-                src="/logo.png"
-                alt="Application Logo"
-                width={40}
-                height={40}
-                className="h-10 w-auto"
-              />
-            </div>
-            <div className="hidden sm:flex sm:space-x-8">
-              <Link href="/" className="text-ink hover:text-ink px-3 py-2 rounded-xl text-sm font-medium">
-                Home
-              </Link>
-              <Link href="/calendar" className="text-ink hover:text-ink px-3 py-2 rounded-xl text-sm font-medium">
-                Training Calendar
-              </Link>
-              <Link href="/program" className="text-ink hover:text-ink px-3 py-2 rounded-xl text-sm font-medium">
-                Training Program
-              </Link>
-              <Link href="/login" className="text-ink hover:text-ink px-3 py-2 rounded-xl text-sm font-medium">
-                Login/Register
-              </Link>
-            </div>
-          </div>
+      <nav className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <Link className="flex items-center gap-2 text-sm font-semibold text-accent" href="/">
+            <Image alt="" className="h-8 w-auto" height={32} src="/logo.png" width={32} />
+            ProgrACE
+          </Link>
+          <Link className="inline-flex min-h-11 items-center text-sm font-semibold" href="/login">Sign in</Link>
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main className="flex-grow container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-semibold mb-6 tracking-tight">Training Program</h1>
-        <div className="bg-surface shadow rounded-2xl p-6">
-          <p className="text-muted">Training program details and schedules will be displayed here.</p>
-        </div>
+      <main className="mx-auto w-full max-w-4xl flex-grow px-4 py-10">
+        <h1 className="text-2xl font-semibold tracking-tight">Training Program</h1>
+        <p className="mt-3 font-serif text-xl text-muted">Training program details and schedules will be displayed here.</p>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-line bg-surface py-4 text-muted">
-        <div className="container mx-auto px-4 text-center">
-          <p>© JayIdoanS @ 2025 - RIOT Bandung</p>
-        </div>
-      </footer>
+      <footer className="border-t border-line py-4 text-center text-xs text-muted">© JayIdoanS @ 2025 - RIOT Bandung</footer>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { outlineButton, PageHeader, primaryButton } from "@/src/features/ui/kit";
 import { getApplicationToday, getDemoEnvironment } from "@/src/features/demo/server";
 import { DemoStravaSyncButton } from "@/src/features/demo/demo-strava-sync-button";
 
@@ -46,17 +47,12 @@ export default async function ActivitiesPage({
   const canSync = stravaAllowed && stravaConnection?.connection_status === "CONNECTED" && availableSyncs > 0;
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Activities</h1>
-          <p className="mt-3 max-w-2xl text-muted">
-            Review your recorded activities, add training details, and use them as evidence for scheduled workouts.
-          </p>
-        </div>
-        {demoMode ? <DemoStravaSyncButton /> : <div className="w-full space-y-2 sm:w-52">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader description="Your runs and other training, ready to use as evidence." title="Activities" />
+      <div>
+        {demoMode ? <DemoStravaSyncButton /> : <div className="flex flex-wrap items-start gap-3">
           <Link
-            className="block w-full rounded-xl bg-accent px-4 py-2 text-center text-sm font-semibold text-on-accent hover:opacity-90"
+            className={primaryButton}
             href="/dashboard/activities/new"
           >
             Add manual activity
@@ -65,7 +61,7 @@ export default async function ActivitiesPage({
             <form action={syncStravaActivities}>
               <input name="returnTo" type="hidden" value="activities" />
               <button
-                className="w-full rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-warn"
+                className="min-h-11 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-warn"
                 disabled={!canSync}
                 type="submit"
               >
@@ -74,14 +70,14 @@ export default async function ActivitiesPage({
             </form>
           ) : stravaAllowed ? (
             <Link
-              className="block w-full rounded-xl bg-line px-4 py-2 text-center text-sm font-semibold text-ink hover:bg-line"
+              className={outlineButton}
               href="/dashboard/integrations/strava"
             >
               {stravaConnection ? "Reconnect Strava" : "Connect Strava"}
             </Link>
           ) : <p className="w-full rounded-xl bg-sunken px-3 py-2 text-center text-xs text-muted">Strava is not available for this account.</p>}
           {stravaConnection ? (
-            <div className="w-full rounded-xl bg-surface px-3 py-2 text-xs leading-5 text-muted border border-line">
+            <div className="basis-full text-xs leading-5 text-muted">
               <p>
                 Last sync:{" "}
                 {stravaConnection.last_sync_attempt_at
@@ -96,7 +92,7 @@ export default async function ActivitiesPage({
             </p>
           ) : null}
         </div>}
-      </header>
+      </div>
 
       {params.message ? <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">{messages[params.message] ?? "Activity saved."}</p> : null}
       {params.error ? <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{errors[params.error] ?? "The activity request failed."}</p> : null}

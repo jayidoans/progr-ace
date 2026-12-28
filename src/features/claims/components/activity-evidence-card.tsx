@@ -20,70 +20,30 @@ export function ActivityEvidenceCard({
   proximityLabel,
   showNote = false,
 }: ActivityEvidenceCardProps) {
+  const details = [
+    formatDuration(activity.duration_sec),
+    activity.sport_type === "RUNNING" ? formatPace(activity.distance_m, activity.duration_sec) : null,
+    activity.average_hr_bpm ? `${activity.average_hr_bpm} bpm` : null,
+    activity.rpe === null ? null : `RPE ${activity.rpe}/10`,
+  ].filter((value) => value && value !== "—");
+
   return (
-    <article className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-line p-3 sm:p-4">
+    <article className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
         {control}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-accent">
-                {formatSportType(activity.sport_type)}
-              </p>
-              <h3 className="mt-1 break-words font-semibold text-ink">{activity.name}</h3>
-              <p className="mt-1 text-sm text-muted">
-                {formatActivityDate(activity.started_at)}
-              </p>
+              <h3 className="break-words text-sm font-semibold">{activity.name}</h3>
+              <p className="text-xs text-muted">{formatSportType(activity.sport_type)} · {formatActivityDate(activity.started_at)} · {activity.source}</p>
+              <p className="text-xs tabular-nums text-muted">{details.join(" · ")}</p>
+              {proximityLabel ? <p className="mt-1 text-xs font-semibold text-accent">{proximityLabel}</p> : null}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {proximityLabel ? (
-                <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                  {proximityLabel}
-                </span>
-              ) : null}
-              <span className="rounded-full bg-sunken px-2.5 py-1 text-xs font-semibold text-muted">
-                {activity.source}
-              </span>
-            </div>
+            {activity.distance_m === null ? null : (
+              <p className="shrink-0 text-2xl font-semibold tracking-tight tabular-nums">{formatDistance(activity.distance_m)}</p>
+            )}
           </div>
-          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
-            {activity.distance_m !== null ? (
-              <div>
-                <dt className="text-muted">Distance</dt>
-                <dd className="font-semibold">{formatDistance(activity.distance_m)}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt className="text-muted">Duration</dt>
-              <dd className="font-semibold">{formatDuration(activity.duration_sec)}</dd>
-            </div>
-            {activity.sport_type === "RUNNING" ? (
-              <div>
-                <dt className="text-muted">Pace</dt>
-                <dd className="font-semibold">
-                  {formatPace(activity.distance_m, activity.duration_sec)}
-                </dd>
-              </div>
-            ) : null}
-            <div>
-              <dt className="text-muted">Average HR</dt>
-              <dd className="font-semibold">
-                {activity.average_hr_bpm ? `${activity.average_hr_bpm} bpm` : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">RPE</dt>
-              <dd className="font-semibold">{activity.rpe === null ? "—" : `${activity.rpe}/10`}</dd>
-            </div>
-          </dl>
-          {showNote ? (
-            <div className="mt-4 border-t border-line pt-3">
-              <p className="text-xs font-semibold text-muted">Activity note</p>
-              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink">
-                {activity.notes ?? "No notes added yet."}
-              </p>
-            </div>
-          ) : null}
+          {showNote && activity.notes ? <p className="mt-3 whitespace-pre-wrap break-words border-t border-line pt-3 text-sm">{activity.notes}</p> : null}
         </div>
       </div>
     </article>

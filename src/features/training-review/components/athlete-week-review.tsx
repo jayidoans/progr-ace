@@ -8,24 +8,17 @@ type AthleteWeekReviewProps = {
 export function AthleteWeekReview({ review, weekId }: AthleteWeekReviewProps) {
   return (
     <section className="mt-6 border-t border-line pt-6" aria-labelledby={`athlete-week-review-${weekId}`}>
-      <div className="rounded-2xl border border-line-strong bg-accent-soft p-4 sm:p-5">
-        <p className="text-xs font-semibold text-accent">Coach feedback</p>
-        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-semibold text-ink" id={`athlete-week-review-${weekId}`}>
-              Weekly training review
-            </h3>
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink">
-              {review.coach_comment ?? "No written comment was added for this week."}
-            </p>
-          </div>
-          <div className="shrink-0 rounded-xl bg-surface px-4 py-3 text-center border border-line">
-            <p className="text-xs font-semibold text-muted">Fulfillment rating</p>
-            <p className="mt-1 text-2xl font-semibold text-accent">
-              {review.fulfillment_rating}<span className="text-sm text-muted">/10</span>
-            </p>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-ink" id={`athlete-week-review-${weekId}`}>Coach feedback</h3>
+          <p className="mt-2 whitespace-pre-wrap break-words font-serif text-lg text-ink">
+            {review.coach_comment ?? "No written comment was added for this week."}
+          </p>
         </div>
+        <p className="shrink-0 text-right">
+          <span className="block text-4xl font-semibold tabular-nums">{review.fulfillment_rating}<span className="text-base text-muted">/10</span></span>
+          <span className="text-xs text-muted">Weekly rating</span>
+        </p>
       </div>
     </section>
   );

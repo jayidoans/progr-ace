@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { isDemoDeployment } from "@/src/features/demo/server";
 
 import {
   deleteClaimDraft,
   removeClaimActivity,
 } from "@/src/features/claims/actions";
+import { PageHeader } from "@/src/features/ui/kit";
 import { formatDistance, formatDuration } from "@/src/features/activities/format";
 import { ActivityEvidenceCard } from "@/src/features/claims/components/activity-evidence-card";
 import { AvailableClaimActivities } from "@/src/features/claims/components/available-claim-activities";
@@ -55,29 +55,13 @@ export default async function TrainingClaimPage({
   const programId = claim.prescription.training_week.program.id;
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-4xl space-y-7">
-      <header className="min-w-0">
-        <Link className="text-sm font-semibold text-accent" href={`/dashboard/training/${programId}`}>
-          ← Training program
-        </Link>
-        <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">Review claim</h1>
-          </div>
-          <span
-            className={`rounded-full px-3 py-1 text-sm font-semibold ${
-              isDraft ? "bg-warn-soft text-warn" : "bg-accent-soft text-accent"
-            }`}
-          >
-            {claim.status}
-          </span>
-        </div>
-        {claim.submitted_at ? (
-          <p className="mt-3 text-sm text-muted">
-            Submitted {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(claim.submitted_at))}
-          </p>
-        ) : null}
-      </header>
+    <div className="mx-auto w-full min-w-0 max-w-3xl space-y-6">
+      <PageHeader
+        action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${isDraft ? "bg-warn-soft text-warn" : "bg-accent-soft text-accent"}`}>{isDraft ? "Draft" : "Submitted"}</span>}
+        back={{ href: `/dashboard/training/${programId}`, label: "Plan" }}
+        description={<>{claim.prescription.training_week.program.name} · {formatTrainingDate(claim.prescription.scheduled_date)}{claim.submitted_at ? ` · Submitted ${new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(claim.submitted_at))}` : ""}</>}
+        title={claim.prescription.title}
+      />
 
       {feedback.message ? (
         <p className="break-words rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">
@@ -90,29 +74,18 @@ export default async function TrainingClaimPage({
         </p>
       ) : null}
 
-      <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
-        <p className="text-xs font-semibold text-accent">
-          {claim.prescription.training_menu}
-        </p>
-        <h2 className="mt-2 text-xl font-semibold">{claim.prescription.title}</h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+      {claim.validation ? <ValidationSummary validation={claim.validation} /> : null}
+
+      <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <dt className="text-sm text-muted">Training program</dt>
-            <dd className="break-words font-semibold">{claim.prescription.training_week.program.name}</dd>
+            <p className="text-sm font-semibold">Selected so far</p>
+            <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">{formatDistance(totalDistance || null)}</p>
+            <p className="text-sm tabular-nums text-muted">{formatDuration(totalDuration || null)}</p>
           </div>
-          <div>
-            <dt className="text-sm text-muted">Scheduled date</dt>
-            <dd className="font-semibold">{formatTrainingDate(claim.prescription.scheduled_date)}</dd>
-          </div>
-        </dl>
-        <div className="mt-4 border-t border-line pt-4">
-          <h3 className="text-sm font-semibold text-ink">Prescription components / target</h3>
-          <div className="mt-2 space-y-1">
-            {claim.prescription.components.map((component) => (
-              <p className="break-words text-sm text-ink" key={component.id}>
-                {formatComponent(component)}
-              </p>
-            ))}
+          <div className="text-sm">
+            <p className="font-semibold">Target</p>
+            {claim.prescription.components.map((component) => <p className="break-words text-muted" key={component.id}>{formatComponent(component)}</p>)}
           </div>
         </div>
       </section>
@@ -124,27 +97,8 @@ export default async function TrainingClaimPage({
         </p>
       ) : null}
 
-      {claim.validation ? <ValidationSummary validation={claim.validation} /> : null}
-
-      <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold">Selected evidence</h2>
-            <p className="mt-1 text-sm text-muted">
-              These totals describe the selection only; they are not a validation result.
-            </p>
-          </div>
-          <dl className="flex flex-wrap gap-5 text-sm">
-            <div>
-              <dt className="text-muted">Distance</dt>
-              <dd className="font-semibold">{formatDistance(totalDistance || null)}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Duration</dt>
-              <dd className="font-semibold">{formatDuration(totalDuration || null)}</dd>
-            </div>
-          </dl>
-        </div>
+      <section aria-labelledby="evidence-heading" className="min-w-0">
+        <h2 className="text-base font-semibold" id="evidence-heading">Selected evidence</h2>
         {claim.evidence.length === 0 ? (
           <p className="mt-5 rounded-2xl border border-dashed border-line-strong p-4 text-sm text-muted">
             No activities selected yet. Add at least one activity before submitting.

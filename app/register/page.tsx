@@ -5,6 +5,7 @@ import { register } from "@/src/features/auth/actions";
 import { authFeedback } from "@/src/features/auth/feedback";
 import { isDemoDeployment } from "@/src/features/demo/server";
 import { createClient } from "@/src/lib/supabase/server";
+import { primaryButton } from "@/src/features/ui/kit";
 
 type RegisterPageProps = {
   searchParams: Promise<{ error?: string }>;
@@ -26,13 +27,9 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
       <section className="w-full max-w-md rounded-2xl bg-surface p-8 border border-line">
         <div className="mb-8">
-          <p className="text-sm font-semibold text-accent">
-            ProgrACE
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-ink tracking-tight">Create an account</h1>
-          <p className="mt-2 text-sm text-muted">
-            Create your profile and start planning your training.
-          </p>
+          <Link className="text-sm font-semibold text-accent" href="/">ProgrACE</Link>
+          <h1 className="mt-4 font-serif text-3xl">Start with a finish line.</h1>
+          <p className="mt-2 text-sm text-muted">Create your profile and start planning your training.</p>
         </div>
 
         {error ? (
@@ -46,7 +43,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             Full name
             <input
               autoComplete="name"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               maxLength={100}
               minLength={2}
               name="fullName"
@@ -59,7 +56,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             Email
             <input
               autoComplete="email"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               name="email"
               required
               type="email"
@@ -70,7 +67,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             Password
             <input
               autoComplete="new-password"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               minLength={8}
               name="password"
               required
@@ -82,7 +79,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             Confirm password
             <input
               autoComplete="new-password"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               minLength={8}
               name="confirmPassword"
               required
@@ -91,7 +88,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
           </label>
 
           <button
-            className="w-full rounded-xl bg-accent px-4 py-2.5 font-semibold text-on-accent hover:opacity-90"
+            className={`${primaryButton} w-full`}
             type="submit"
           >
             Register

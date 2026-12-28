@@ -10,6 +10,7 @@ import {
 } from "@/src/features/strava/queries";
 import { isCurrentAthleteStravaAllowed } from "@/src/features/strava/permission";
 import { isDemoDeployment } from "@/src/features/demo/server";
+import { PageHeader } from "@/src/features/ui/kit";
 
 const messages: Record<string, string> = {
   connected: "Strava is connected.",
@@ -85,12 +86,7 @@ export default async function StravaIntegrationPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-ink tracking-tight">Strava</h1>
-        <p className="mt-3 text-muted">
-          Bring your recent Strava activities into ProgrACE while keeping your training plan and review in one place.
-        </p>
-      </div>
+      <PageHeader description="Bring recent Strava activities in as training evidence." title="Strava" />
 
       {message ? (
         <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">{message}</p>
@@ -113,7 +109,7 @@ export default async function StravaIntegrationPage({
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
             <p className="text-sm font-semibold text-muted">Connection status</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">
+            <h2 className="mt-1 text-3xl font-semibold tracking-tight">
               {connection ? (needsPermission ? "Permission required" : "Connected") : "Not connected"}
             </h2>
             {connection ? (
@@ -138,7 +134,7 @@ export default async function StravaIntegrationPage({
           <div className="flex flex-col gap-3 sm:items-end">
             {actions.canConnect ? (
               <Link
-                className="rounded-md bg-[#FC4C02] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#e34402]"
+                className="rounded-xl bg-[#FC4C02] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#e34402]"
                 href="/api/strava/connect"
               >
                 {connection ? "Reconnect with Strava" : "Connect with Strava"}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getAdminPasswordStatus, getAdminStravaStatus, getAdminUser } from "@/src/features/admin/queries";
@@ -7,6 +6,7 @@ import { stravaAccessActions } from "@/src/features/strava/access-state";
 import { ResetPasswordForm } from "@/src/features/admin/reset-password-form";
 import { requireAuthenticatedSession } from "@/src/features/auth/session";
 import { isDemoDeployment } from "@/src/features/demo/server";
+import { PageHeader } from "@/src/features/ui/kit";
 
 const messages: Record<string, string> = {
   allowed: "Strava connection is now available for this athlete.",
@@ -32,15 +32,14 @@ export default async function AdminUserDetailPage({ params, searchParams }: { pa
   const hasAthleteRole = user.roles.includes("ATHLETE");
   const actions = stravaAccessActions({ isAthlete: hasAthleteRole, allowed: strava.permissionAllowed, connectionStatus: strava.connectionStatus });
 
-  return <div className="max-w-3xl space-y-6">
-    <Link className="text-sm font-semibold text-accent" href="/dashboard/admin/users">← Manage Users</Link>
-    <header><h1 className="break-words text-2xl font-semibold tracking-tight">{user.fullName ?? "Unnamed user"}</h1></header>
+  return <div className="mx-auto max-w-3xl space-y-6">
+    <PageHeader back={{ href: "/dashboard/admin/users", label: "Manage users" }} description={user.email ?? "No email available"} title={user.fullName ?? "Unnamed user"} />
     {query.message && messages[query.message] ? <p className="rounded-xl bg-accent-soft p-3 text-sm text-accent">{messages[query.message]}</p> : null}
     {query.error && errors[query.error] ? <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">{errors[query.error]}</p> : null}
-    <section className="rounded-2xl bg-surface p-5 border border-line"><h2 className="text-lg font-semibold">Account</h2><dl className="mt-4 space-y-3 text-sm"><div><dt className="text-muted">Full name</dt><dd className="break-words font-semibold">{user.fullName ?? "Not provided"}</dd></div><div><dt className="text-muted">Email</dt><dd className="break-all font-semibold">{user.email ?? "Not available"}</dd></div><div><dt className="text-muted">Password status</dt><dd className="font-semibold">{passwordChangeRequired ? "Password change required" : "Current"}</dd></div></dl>{session.user.id !== userId ? <ResetPasswordForm userId={userId} /> : <p className="mt-5 text-sm text-muted">Use Change My Password in your Profile for your own account.</p>}</section>
-    <section className="rounded-2xl bg-surface p-5 border border-line"><h2 className="text-lg font-semibold">Access roles</h2><div className="mt-4 flex flex-wrap gap-2">{user.roles.length ? user.roles.map((role) => <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent" key={role}>{role}</span>) : <p className="text-sm text-muted">No roles assigned.</p>}</div></section>
+    <section className="rounded-2xl bg-surface p-5 border border-line"><h2 className="text-base font-semibold">Account</h2><dl className="mt-4 space-y-3 text-sm"><div><dt className="text-muted">Full name</dt><dd className="break-words font-semibold">{user.fullName ?? "Not provided"}</dd></div><div><dt className="text-muted">Email</dt><dd className="break-all font-semibold">{user.email ?? "Not available"}</dd></div><div><dt className="text-muted">Password status</dt><dd className="font-semibold">{passwordChangeRequired ? "Password change required" : "Current"}</dd></div></dl>{session.user.id !== userId ? <ResetPasswordForm userId={userId} /> : <p className="mt-5 text-sm text-muted">Use Change My Password in your Profile for your own account.</p>}</section>
+    <section className="rounded-2xl bg-surface p-5 border border-line"><h2 className="text-base font-semibold">Access roles</h2><div className="mt-4 flex flex-wrap gap-2">{user.roles.length ? user.roles.map((role) => <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent" key={role}>{role}</span>) : <p className="text-sm text-muted">No roles assigned.</p>}</div></section>
     <section className="rounded-2xl bg-surface p-5 border border-line">
-      <h2 className="text-lg font-semibold">Strava Access</h2>
+      <h2 className="text-base font-semibold">Strava Access</h2>
       <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         <div><dt className="text-muted">Permission</dt><dd className="font-semibold">{strava.permissionAllowed ? "Allowed" : "Not allowed"}</dd></div>
         <div><dt className="text-muted">Connection</dt><dd className="font-semibold">{strava.connectionStatus === "CONNECTED" ? "Connected" : strava.connectionStatus === "REAUTH_REQUIRED" ? "Reconnect required" : "Not connected"}</dd></div>

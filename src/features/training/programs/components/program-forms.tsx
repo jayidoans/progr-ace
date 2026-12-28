@@ -67,9 +67,9 @@ export function CopyProgramList({
     .filter(({ goals }) => goals.length > 0);
 
   return (
-    <section className="mt-8 rounded-2xl bg-surface p-6 border border-line">
+    <details className="mt-6 rounded-2xl border border-line bg-surface p-5">
+      <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Copy an existing program</summary>
       <div>
-        <h2 className="text-xl font-semibold">Copy an existing program</h2>
         <p className="mt-2 text-sm text-muted">Reuse a Coach-owned plan for another athlete in the same race. The copy starts as a fresh draft.</p>
       </div>
       {eligible.length === 0 ? (
@@ -79,7 +79,7 @@ export function CopyProgramList({
           {eligible.map(({ program, goals }) => <CopyProgramForm goals={goals} key={program.id} program={program} />)}
         </div>
       )}
-    </section>
+    </details>
   );
 }
 

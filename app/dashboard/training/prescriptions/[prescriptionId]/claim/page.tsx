@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/src/features/ui/kit";
 
 import { ClaimBuilder } from "@/src/features/claims/components/claim-builder";
 import { isDemoDeployment } from "@/src/features/demo/server";
@@ -24,20 +24,12 @@ export default async function NewTrainingClaimPage({
   if (data.existingClaimId) redirect(`/dashboard/claims/${data.existingClaimId}`);
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-4xl space-y-7">
-      <header className="min-w-0">
-        <Link
-          className="text-sm font-semibold text-accent"
-          href={`/dashboard/training/${data.programId}`}
-        >
-          ← Training program
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Choose activities</h1>
-        <p className="mt-3 break-words text-muted">
-          Select the activities that represent this workout. You can check your selection before submitting it.
-          {data.prescription.training_week.program.evaluation_mode === "AUTOMATIC" ? " This session is scored automatically." : null}
-        </p>
-      </header>
+    <div className="mx-auto w-full min-w-0 max-w-3xl space-y-6">
+      <PageHeader
+        back={{ href: `/dashboard/training/${data.programId}`, label: "Plan" }}
+        description={<>Pick the activities that match this session.{data.prescription.training_week.program.evaluation_mode === "AUTOMATIC" ? " It is scored automatically." : ""}</>}
+        title="Log your session"
+      />
 
       {feedback.error ? (
         <p className="break-words rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">

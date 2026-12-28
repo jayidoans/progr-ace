@@ -6,6 +6,7 @@ import { getRaceGoalPageData } from "@/src/features/race-goals/queries";
 import { completeOwnPresetGoal } from "@/src/features/training-presets/actions";
 import { RaceResultCard } from "@/src/features/race-results/components/race-result-card";
 import { getApplicationToday, getDemoEnvironment } from "@/src/features/demo/server";
+import { PageHeader } from "@/src/features/ui/kit";
 
 const messages: Record<string, string> = {
   "race-created": "Race created. You can now set it as your target.",
@@ -50,13 +51,8 @@ export default async function RaceGoalsPage({ searchParams }: RaceGoalsPageProps
   );
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink tracking-tight">What are you preparing for?</h1>
-        <p className="mt-3 max-w-2xl text-muted">
-          Set the race you are training for and keep your preparation focused on the goal ahead.
-        </p>
-      </header>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader description="Keep your preparation focused on one race." title="What are you preparing for?" />
 
       {message ? (
         <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">
@@ -77,7 +73,7 @@ export default async function RaceGoalsPage({ searchParams }: RaceGoalsPageProps
           <button className="mt-4 min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">Mark as Completed</button>
         </form>
       ) : null}
-      {resultGoals.length > 0 ? <section className="space-y-5"><div><h2 className="text-xl font-semibold text-ink">Race Day results</h2><p className="mt-1 text-sm text-muted">Record the factual outcome separately from your Race Goal and Training Progress.</p></div>{resultGoals.map((goal) => <RaceResultCard goalId={goal.id} key={goal.id} raceDate={goal.race.event_date} raceDistanceM={goal.race.distance_m} raceGoalStatus={goal.status} raceName={goal.race.name} targetFinishTimeSec={goal.target_finish_time_sec} result={resultByGoal.get(goal.id) ?? null} canRecord={!demoMode && goal.status !== "CANCELLED" && today >= goal.race.event_date} />)}</section> : null}
+      {resultGoals.length > 0 ? <section className="space-y-5"><div><h2 className="text-base font-semibold">Race Day results</h2><p className="mt-1 text-sm text-muted">Record the factual outcome separately from your Race Goal and Training Progress.</p></div>{resultGoals.map((goal) => <RaceResultCard goalId={goal.id} key={goal.id} raceDate={goal.race.event_date} raceDistanceM={goal.race.distance_m} raceGoalStatus={goal.status} raceName={goal.race.name} targetFinishTimeSec={goal.target_finish_time_sec} result={resultByGoal.get(goal.id) ?? null} canRecord={!demoMode && goal.status !== "CANCELLED" && today >= goal.race.event_date} />)}</section> : null}
       {!demoMode ? <RaceGoalForm
         activeGoal={data.activeGoal}
         races={data.races}

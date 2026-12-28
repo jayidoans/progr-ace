@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { formatDistance } from "@/src/features/activities/format";
-import { StatusSummary } from "@/src/features/evaluation/components/status-summary";
+import { ComplianceBar } from "@/src/features/coaching/components/coach-ui";
 import type { ProgramEvaluationOverview as ProgramEvaluationData } from "@/src/features/evaluation/queries";
 import { formatTrainingDate } from "@/src/features/training/format";
 
@@ -13,7 +13,7 @@ export function ProgramEvaluationOverview({ evaluation }: { evaluation: ProgramE
         <h2 className="mt-1 text-xl font-semibold text-ink">Session status overview</h2>
         <p className="mt-1 text-sm text-muted">Review training progress and completion for this program.</p>
       </div>
-      <StatusSummary counts={evaluation.program.compliance} />
+      <ComplianceBar counts={evaluation.program.compliance} />
       <div className="grid gap-5 border-t border-line pt-5 lg:grid-cols-2">
         <div>
           <h3 className="font-semibold text-ink">Needs review</h3>

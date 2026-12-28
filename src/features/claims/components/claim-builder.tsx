@@ -57,21 +57,10 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
 
   return (
     <div className="w-full min-w-0 max-w-full space-y-6">
-      <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
-        <p className="text-xs font-semibold text-accent">
-          {prescription.training_menu}
-        </p>
-        <h2 className="mt-2 text-xl font-semibold">{prescription.title}</h2>
-        <p className="mt-2 text-sm text-muted">
-          Scheduled {formatTrainingDate(prescription.scheduled_date)}
-        </p>
-        <div className="mt-4 space-y-1">
-          {prescription.components.map((component) => (
-            <p className="break-words text-sm text-ink" key={component.id}>
-              {formatComponent(component)}
-            </p>
-          ))}
-        </div>
+      <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+        <p className="text-sm text-muted">{formatTrainingDate(prescription.scheduled_date)}</p>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight">{prescription.title}</h2>
+        {prescription.components.map((component) => <p className="break-words text-sm" key={component.id}>{formatComponent(component)}</p>)}
       </section>
 
       <form action={createClaimDraft} className="min-w-0 max-w-full space-y-6">
@@ -79,8 +68,8 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
         <input name="programId" type="hidden" value={programId} />
         {[...selectedActivityIds].map((activityId) => <input key={activityId} name="activityIds" type="hidden" value={activityId} />)}
 
-        <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
-          <h2 className="text-xl font-semibold">Choose activities</h2>
+        <section className="min-w-0 max-w-full">
+          <h2 className="text-base font-semibold">Choose activities</h2>
           <p className="mt-2 text-sm text-muted">
             Activities are organized by date to help you find your evidence. You decide which
             activity belongs to this workout.
@@ -151,7 +140,8 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
           />
         </section>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className={`flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 sm:flex-row sm:items-center ${selectedActivityIds.size > 0 ? "sticky bottom-20 md:bottom-4" : ""}`}>
+          <p aria-live="polite" className="flex-1 px-2 text-sm font-semibold tabular-nums">{selectedActivityIds.size} selected</p>
           <button
             className="min-h-11 w-full rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line sm:w-auto"
             disabled={selectedActivityIds.size === 0}

@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import type { ComplianceCounts } from "@/src/features/evaluation/analytics";
 import type { ProgramRunningAnalytics, RunningSessionTrend, WeeklyRunningAnalytics } from "@/src/features/running-analytics/domain";
 import { filterLabel, filterRunningSessions, formatDistanceM, formatDurationSeconds, formatPaceSecondsPerKm, RUNNING_MENU_FILTERS, summarizeRunningAnalytics, type RunningMenuFilter } from "@/src/features/running-analytics/presentation";
+import { InsightCard, PageHeader, ProgressRing } from "@/src/features/ui/kit";
 import { formatTrainingDate, formatTrainingWeekRange } from "@/src/features/training/format";
 
 const outcomeLabels: (keyof ComplianceCounts)[] = ["VERIFIED", "PARTIAL", "NEEDS_REVIEW", "REJECTED", "MISSED", "NOT_CLAIMED", "UPCOMING"];
@@ -48,10 +49,21 @@ export function RunningProgressView({ data }: { data: ProgramRunningAnalytics })
   const summary = summarizeRunningAnalytics(data);
   const sessions = useMemo(() => filterRunningSessions(data.sessions, filter), [data.sessions, filter]);
   const hasPublished = data.weeks.length > 0;
-  return <div className="space-y-8">
-    <header className="rounded-2xl bg-surface p-5 border border-line sm:p-7"><h1 className="break-words text-2xl font-semibold text-ink tracking-tight">{data.context.programName}</h1><p className="mt-2 text-muted">{data.context.athleteName} · {data.context.raceName}</p><p className="mt-1 text-sm text-muted">Race day · {formatTrainingDate(data.context.raceDate)} · {data.context.currentWeekNumber ? `Week ${data.context.currentWeekNumber}` : "Program history"}</p>{data.context.programCancelledAt ? <p className="mt-4 rounded-xl bg-sunken px-4 py-3 text-sm text-ink">This program ended on {formatTrainingDate(data.context.programCancelledAt.slice(0, 10))}. Training progress remains available as history.</p> : null}</header>
+  return <div className="mx-auto max-w-4xl space-y-6">
+    <PageHeader
+      back={{ href: `/dashboard/training/${data.context.programId}`, label: "Plan" }}
+      description={<>{data.context.athleteName} · {data.context.raceName} · {formatTrainingDate(data.context.raceDate)}</>}
+      title={data.context.programName}
+    />
+    {data.context.programCancelledAt ? <p className="rounded-xl bg-sunken px-4 py-3 text-sm">This program ended on {formatTrainingDate(data.context.programCancelledAt.slice(0, 10))}. Training progress remains available as history.</p> : null}
     {!hasPublished ? <section className="rounded-2xl bg-surface p-6 text-sm text-muted border border-line">No published training sessions yet.</section> : <>
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Metric label="Planned running distance" value={formatDistanceM(summary.plannedDistanceM)} /><Metric label="Completed running distance" value={formatDistanceM(summary.completedDistanceM)} /><Metric label="Published sessions" value={String(summary.publishedSessions)} /><Metric label="Missed sessions" value={String(summary.missedSessions)} /></section>
+      <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
+        <InsightCard label="Distance completed" value={formatDistanceM(summary.completedDistanceM)} detail={`of ${formatDistanceM(summary.plannedDistanceM)} planned`}>
+          {summary.plannedDistanceM ? <ProgressRing ratio={(summary.completedDistanceM ?? 0) / summary.plannedDistanceM} size="h-20 w-20" /> : null}
+        </InsightCard>
+        <InsightCard label="Published sessions" value={summary.publishedSessions} />
+        <InsightCard label="Missed sessions" value={summary.missedSessions} />
+      </section>
       <section className="rounded-2xl bg-surface p-5 border border-line sm:p-6"><SectionHeading title="Weekly Running Distance" description="Explicit planned distance and submitted running evidence by published week." /><div className="mt-5 space-y-3">{data.weeks.map((week) => <div className={`rounded-xl border p-3 ${week.isCurrentWeek ? "border-line-strong bg-accent-soft" : "border-line"}`} key={week.weekId}><div className="flex flex-wrap justify-between gap-2 text-sm"><div><span className="font-semibold">Week {week.weekNumber}</span>{week.isCurrentWeek ? <span className="ml-2 rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">Current week</span> : null}{week.phase ? <span className="ml-2 text-muted">{week.phase}</span> : null}<p className="mt-1 text-xs text-muted">{formatTrainingWeekRange(week.startDate, week.endDate)}</p></div><div className="text-right"><p>Planned <strong>{formatDistanceM(week.prescribedRunningDistanceM)}</strong></p><p>Completed <strong>{formatDistanceM(week.actualClaimedRunningDistanceM)}</strong></p></div></div>{week.durationOnlyRunningPrescriptionCount > 0 ? <p className="mt-2 text-xs text-muted">{week.durationOnlyRunningPrescriptionCount} running session{week.durationOnlyRunningPrescriptionCount === 1 ? "" : "s"} has no distance target.</p> : null}</div>)}</div></section>
       <section className="rounded-2xl bg-surface p-5 border border-line sm:p-6"><SectionHeading title="Session Outcomes" description="Existing training outcome states by published week." /><div className="mt-5 grid gap-3 md:grid-cols-2">{data.weeks.map((week) => <OutcomeRow key={week.weekId} week={week} />)}</div></section>
       <section className="rounded-2xl bg-surface p-5 border border-line sm:p-6"><div className="flex flex-wrap items-end justify-between gap-4"><SectionHeading title="Running Trend" description="Observed running sessions linked through submitted Claims." /><div className="flex flex-wrap gap-2" aria-label="Running menu filter">{RUNNING_MENU_FILTERS.map((option) => <button className={`min-h-10 rounded-xl border px-3 text-sm font-semibold ${filter === option ? "border-accent bg-accent text-on-accent" : "border-line-strong text-ink hover:bg-sunken"}`} key={option} onClick={() => setFilter(option)} type="button" aria-pressed={filter === option}>{filterLabel(option)}</button>)}</div></div><div className="mt-5 space-y-3">{sessions.length === 0 ? <p className="rounded-2xl bg-sunken p-4 text-sm text-muted">No {filter === "ALL" ? "running" : filterLabel(filter)} training has been recorded for this program yet.</p> : sessions.map((session) => <TrendCard key={session.prescriptionId} session={session} />)}</div></section>
@@ -59,7 +71,6 @@ export function RunningProgressView({ data }: { data: ProgramRunningAnalytics })
   </div>;
 }
 
-function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-2xl bg-surface p-4 border border-line"><p className="text-xs font-semibold text-muted">{label}</p><p className="mt-2 text-2xl font-semibold text-ink">{value}</p></div>; }
-function SectionHeading({ title, description }: { title: string; description: string }) { return <div><h2 className="text-xl font-semibold text-ink">{title}</h2><p className="mt-1 text-sm text-muted">{description}</p></div>; }
+function SectionHeading({ title, description }: { title: string; description: string }) { return <div><h2 className="text-base font-semibold">{title}</h2><p className="mt-1 text-sm text-muted">{description}</p></div>; }
 
 export function TrainingProgressLink({ programId }: { programId: string }) { return <Link className="inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/dashboard/training/${programId}/progress`}>Training Progress</Link>; }

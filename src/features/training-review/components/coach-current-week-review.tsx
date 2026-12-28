@@ -22,8 +22,7 @@ export function CoachCurrentWeekReview({ isCurrentWeek, programId, week }: Coach
   return (
     <section className="mt-6 border-t border-line pt-6" aria-labelledby={`week-review-${week.id}`}>
       <div>
-        <p className="text-xs font-semibold text-accent">Coach review</p>
-        <h3 className="mt-1 text-lg font-semibold text-ink" id={`week-review-${week.id}`}>
+        <h3 className="text-base font-semibold text-ink" id={`week-review-${week.id}`}>
           {isCurrentWeek ? "Current week feedback" : "Week feedback"}
         </h3>
         <p className="mt-1 text-sm text-muted">
@@ -100,7 +99,7 @@ export function CoachCurrentWeekReview({ isCurrentWeek, programId, week }: Coach
         ))}
       </div>
 
-      <form action={saveWeekReview} className="mt-6 rounded-2xl border border-line-strong bg-accent-soft p-4">
+      <form action={saveWeekReview} className="mt-6 rounded-2xl border border-line bg-surface p-4">
         <input name="programId" type="hidden" value={programId} />
         <input name="trainingWeekId" type="hidden" value={week.id} />
         <div className="grid gap-4 md:grid-cols-[12rem_1fr]">

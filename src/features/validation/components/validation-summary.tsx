@@ -3,6 +3,7 @@ import {
   formatValidationValue,
   validationLabel,
 } from "@/src/features/validation/format";
+import { ProgressRing } from "@/src/features/ui/kit";
 import type { ValidationWithChecks } from "@/src/features/validation/types";
 
 const resultStyles: Record<string, string> = {
@@ -17,84 +18,46 @@ const resultStyles: Record<string, string> = {
 };
 
 export function ValidationSummary({ validation }: { validation: ValidationWithChecks }) {
+  const completion = validation.checks.map((check) => distanceCompletion(check)).find((value) => value !== null) ?? null;
   return (
-    <section className="rounded-2xl bg-surface p-6 border border-line">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold text-accent">Validation</p>
-          <h2 className="mt-1 text-xl font-semibold">Training result</h2>
+    <section aria-label="Training result" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">Training result</p>
+          <p className={`mt-2 inline-block rounded-full px-4 py-1.5 text-2xl font-semibold ${resultStyles[validation.result]}`}>
+            {validationLabel(validation.result)}
+          </p>
           <p className="mt-2 text-sm text-muted">
-            Based on the planned workout and the activities submitted for review.
+            {validationLabel(validation.evaluation_source)} · {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(validation.evaluated_at))}
+            {validation.evaluation_source === "COACH" ? ` · Automatic result: ${validationLabel(validation.automatic_result)}` : ""}
           </p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${resultStyles[validation.result]}`}>
-          {validationLabel(validation.result)}
-        </span>
+        {completion === null ? null : <ProgressRing ratio={completion / 100} />}
       </div>
 
-      <dl className="mt-5 grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="text-muted">Reviewed by</dt>
-          <dd className="font-semibold">{validationLabel(validation.evaluation_source)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Automatic result</dt>
-          <dd className="font-semibold">{validationLabel(validation.automatic_result)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted">Evaluated</dt>
-          <dd className="font-semibold">
-            {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
-              new Date(validation.evaluated_at),
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="mt-5 space-y-3">
-        {validation.checks.map((check) => {
-          const completion = distanceCompletion(check);
-          return (
-            <article className="rounded-2xl border border-line p-4" key={check.id}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">{validationLabel(check.check_type)}</h3>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    resultStyles[check.result] ?? resultStyles.INFO
-                  }`}
-                >
-                  {validationLabel(check.result)}
-                </span>
-              </div>
-              <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted">Target</dt>
-                  <dd className="font-semibold">
-                    {formatValidationValue(check.target_value, check.target_text, check.unit)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Actual</dt>
-                  <dd className="font-semibold">
-                    {formatValidationValue(check.actual_value, check.actual_text, check.unit)}
-                  </dd>
-                </div>
-              </dl>
-              {completion !== null ? (
-                <p className="mt-3 text-sm font-semibold text-ink">
-                  Distance completion: {completion}%
-                </p>
-              ) : null}
-              <p className="mt-2 text-sm text-muted">{check.message}</p>
-            </article>
-          );
-        })}
-      </div>
+      <ul className="mt-6 divide-y divide-line border-t border-line">
+        {validation.checks.map((check) => (
+          <li className="py-4" key={check.id}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">{validationLabel(check.check_type)}</h3>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${resultStyles[check.result] ?? resultStyles.INFO}`}>
+                {validationLabel(check.result)}
+              </span>
+            </div>
+            <p className="mt-1 text-sm tabular-nums">
+              <span className="text-lg font-semibold">{formatValidationValue(check.actual_value, check.actual_text, check.unit)}</span>
+              <span className="text-muted"> · planned {formatValidationValue(check.target_value, check.target_text, check.unit)}</span>
+              {distanceCompletion(check) === null ? null : <span className="text-muted"> · {distanceCompletion(check)}%</span>}
+            </p>
+            <p className="mt-1 text-sm text-muted">{check.message}</p>
+          </li>
+        ))}
+      </ul>
 
       {validation.evaluation_source === "COACH" ? (
-        <div className="mt-5 rounded-2xl bg-accent-soft p-4">
+        <div className="rounded-2xl bg-accent-soft p-4">
           <p className="text-sm font-semibold text-accent">Coach review</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-accent">
+          <p className="mt-1 whitespace-pre-wrap font-serif text-lg">
             {validation.reviewer_note ?? "Accepted by the Coach without an additional note."}
           </p>
         </div>

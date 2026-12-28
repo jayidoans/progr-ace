@@ -4,6 +4,7 @@ import {
   formatDurationSeconds,
   summarizeCoachProgramProgress,
 } from "@/src/features/running-analytics/presentation";
+import { InsightCard, ProgressRing } from "@/src/features/ui/kit";
 
 function formatPercent(value: number | null) {
   return value === null ? "—" : `${Math.round(value)}%`;
@@ -19,7 +20,6 @@ export function CoachProgramStatistics({ data }: { data: ProgramRunningAnalytics
   return (
     <section className="mt-6 border-t border-line pt-6" aria-labelledby={`program-statistics-${data.context.programId}`}>
       <div>
-        <p className="text-xs font-semibold text-accent">Running statistics</p>
         <h3 className="mt-1 text-lg font-semibold text-ink" id={`program-statistics-${data.context.programId}`}>
           Program fulfillment
         </h3>
@@ -28,23 +28,13 @@ export function CoachProgramStatistics({ data }: { data: ProgramRunningAnalytics
         </p>
       </div>
 
-      <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl bg-accent-soft p-4">
-          <dt className="text-xs font-semibold text-accent">Average weekly fulfillment</dt>
-          <dd className="mt-2 text-2xl font-semibold text-ink">{formatPercent(summary.averageWeeklyFulfillmentPercent)}</dd>
-          <p className="mt-1 text-xs text-muted">Completed weeks with recorded distance; current week excluded.</p>
-        </div>
-        <div className="rounded-2xl bg-accent-soft p-4">
-          <dt className="text-xs font-semibold text-accent">Total training time</dt>
-          <dd className="mt-2 text-2xl font-semibold text-ink">{formatDurationSeconds(summary.totalClaimedRunningDurationSec)}</dd>
-          <p className="mt-1 text-xs text-muted">Submitted running Activities only.</p>
-        </div>
-        <div className="rounded-2xl bg-accent-soft p-4">
-          <dt className="text-xs font-semibold text-accent">Total training distance</dt>
-          <dd className="mt-2 text-2xl font-semibold text-ink">{formatDistanceM(summary.totalClaimedRunningDistanceM)}</dd>
-          <p className="mt-1 text-xs text-muted">Each Activity is counted once.</p>
-        </div>
-      </dl>
+      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+        <InsightCard label="Weekly fulfillment" value={formatPercent(summary.averageWeeklyFulfillmentPercent)} detail="Average of completed weeks">
+          {summary.averageWeeklyFulfillmentPercent === null ? null : <ProgressRing ratio={summary.averageWeeklyFulfillmentPercent / 100} size="h-16 w-16" />}
+        </InsightCard>
+        <InsightCard label="Training time" value={formatDurationSeconds(summary.totalClaimedRunningDurationSec)} detail="Submitted runs only" />
+        <InsightCard label="Training distance" value={formatDistanceM(summary.totalClaimedRunningDistanceM)} detail="Each activity counted once" />
+      </div>
 
       <div className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

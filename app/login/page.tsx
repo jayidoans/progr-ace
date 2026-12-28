@@ -5,6 +5,7 @@ import { signIn } from "@/src/features/auth/actions";
 import { authFeedback } from "@/src/features/auth/feedback";
 import { isDemoDeployment } from "@/src/features/demo/server";
 import { createClient } from "@/src/lib/supabase/server";
+import { primaryButton } from "@/src/features/ui/kit";
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -29,13 +30,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
       <section className="w-full max-w-md rounded-2xl bg-surface p-8 border border-line">
         <div className="mb-8">
-          <p className="text-sm font-semibold text-accent">
-            ProgrACE
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-ink tracking-tight">Welcome back</h1>
-          <p className="mt-2 text-sm text-muted">
-            Sign in to access your training dashboard.
-          </p>
+          <Link className="text-sm font-semibold text-accent" href="/">ProgrACE</Link>
+          <h1 className="mt-4 font-serif text-3xl">Your next run is waiting.</h1>
+          <p className="mt-2 text-sm text-muted">Sign in to access your training dashboard.</p>
         </div>
 
         {error ? (
@@ -57,7 +54,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Email
             <input
               autoComplete="email"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               name="email"
               required
               type="email"
@@ -68,7 +65,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Password
             <input
               autoComplete="current-password"
-              className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+              className="mt-2 w-full rounded-xl border border-line-strong min-h-12 px-3 py-2 text-base text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
               name="password"
               required
               type="password"
@@ -76,7 +73,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </label>
 
           <button
-            className="w-full rounded-xl bg-accent px-4 py-2.5 font-semibold text-on-accent hover:opacity-90"
+            className={`${primaryButton} w-full`}
             type="submit"
           >
             Sign in

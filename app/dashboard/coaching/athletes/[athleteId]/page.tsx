@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isDemoDeployment } from "@/src/features/demo/server";
 
-import { StatusSummary } from "@/src/features/evaluation/components/status-summary";
+import { Avatar, ComplianceBar, outlineButton, primaryButton } from "@/src/features/coaching/components/coach-ui";
 import { getCoachAthletesProgress } from "@/src/features/evaluation/queries";
 import { completeCoachedRaceGoal } from "@/src/features/race-goals/actions";
 import { canOfferRaceGoalCompletion } from "@/src/features/race-goals/completion";
@@ -59,11 +59,14 @@ export default async function CoachAthleteDetailPage({
   const analyticsByProgram = new Map(programAnalytics.map((analytics) => [analytics.context.programId, analytics]));
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Link className="text-sm font-semibold text-accent" href="/dashboard/coaching/athletes">← Athletes</Link>
-      <header>
-        <h1 className="break-words text-2xl font-semibold text-ink tracking-tight">{athlete.athleteName}</h1>
-        <p className="mt-2 break-all text-sm text-muted">{athlete.athleteEmail ?? "Email unavailable"}</p>
+      <header className="flex items-center gap-3">
+        <Avatar name={athlete.athleteName} />
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-semibold tracking-tight">{athlete.athleteName}</h1>
+          <p className="break-all text-sm text-muted">{athlete.athleteEmail ?? "Email unavailable"}</p>
+        </div>
       </header>
 
       {query.message && messages[query.message] ? <p className="rounded-2xl bg-accent-soft p-4 text-sm text-accent" role="status">{messages[query.message]}</p> : null}
@@ -100,8 +103,30 @@ export default async function CoachAthleteDetailPage({
               ) : null}
             </div>
 
+            {goal.needsReview.length + goal.missed.length > 0 ? (
+              <section aria-label="Needs your attention" className="mt-5">
+                <ul className="divide-y divide-line border-y border-line">
+                  {goal.needsReview.map((item) => (
+                    <li className="flex flex-wrap items-center justify-between gap-3 py-3" key={item.claimId}>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold">{item.prescriptionTitle}</span>
+                        <span className="block text-xs text-muted">Needs review · {formatTrainingDate(item.scheduledDate)}</span>
+                      </span>
+                      <Link className={primaryButton} href={`/dashboard/validation/${item.claimId}`}>Review</Link>
+                    </li>
+                  ))}
+                  {goal.missed.map((item) => (
+                    <li className="flex items-center justify-between gap-3 py-3" key={`${item.programId}-${item.prescriptionTitle}-${item.scheduledDate}`}>
+                      <span className="text-sm">{item.prescriptionTitle}</span>
+                      <span className="shrink-0 text-xs font-semibold text-danger">Missed · {formatTrainingDate(item.scheduledDate)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
             <section className="mt-6 border-t border-line pt-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-3">
                 <div>
                   <h3 className="font-semibold text-ink">{goal.currentProgram.name}</h3>
                   <p className="mt-1 text-sm text-muted">
@@ -111,11 +136,13 @@ export default async function CoachAthleteDetailPage({
                     {goal.programCount > 1 ? ` · ${goal.programCount} published programs for this goal` : ""}
                   </p>
                 </div>
-                <Link className="inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/dashboard/training/${goal.currentProgram.id}`}>Open Training Program</Link>
-                <Link className="inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/dashboard/training/${goal.currentProgram.id}/progress`}>Training Progress</Link>
-                <Link className="inline-flex min-h-11 items-center rounded-xl border border-line-strong px-4 text-sm font-semibold text-accent hover:bg-accent-soft" href={`/reports/coaching/athletes/${athlete.athleteId}/programs/${goal.currentProgram.id}`}>Export to PDF</Link>
+                <div className="flex flex-wrap gap-2">
+                <Link className={outlineButton} href={`/dashboard/training/${goal.currentProgram.id}`}>Open Training Program</Link>
+                <Link className={outlineButton} href={`/dashboard/training/${goal.currentProgram.id}/progress`}>Training Progress</Link>
+                <Link className={outlineButton} href={`/reports/coaching/athletes/${athlete.athleteId}/programs/${goal.currentProgram.id}`}>Export to PDF</Link>
+                </div>
               </div>
-              <div className="mt-5"><StatusSummary counts={goal.currentProgram.compliance} /></div>
+              <div className="mt-5"><ComplianceBar counts={goal.currentProgram.compliance} /></div>
               {insights && goal.currentProgram.id === insights.program.id ? <CoachProgramTrainingInsights insights={insights} /> : null}
               {analyticsByProgram.get(goal.currentProgram.id) ? (
                 <CoachProgramStatistics data={analyticsByProgram.get(goal.currentProgram.id)!} />
@@ -135,16 +162,6 @@ export default async function CoachAthleteDetailPage({
               targetFinishTimeSec={goal.targetFinishTimeSec}
             />
 
-            <div className="mt-6 grid gap-5 border-t border-line pt-6 lg:grid-cols-2">
-              <section>
-                <h3 className="font-semibold text-ink">Needs review</h3>
-                {goal.needsReview.length === 0 ? <p className="mt-2 text-sm text-muted">No training sessions are waiting for review.</p> : <ul className="mt-3 space-y-2">{goal.needsReview.map((item) => <li className="rounded-xl bg-accent-soft p-3 text-sm" key={item.claimId}><p className="font-semibold">{item.prescriptionTitle}</p><p className="mt-1 text-muted">{formatTrainingDate(item.scheduledDate)}</p><Link className="mt-2 inline-flex font-semibold text-accent" href={`/dashboard/validation/${item.claimId}`}>Review Validation →</Link></li>)}</ul>}
-              </section>
-              <section>
-                <h3 className="font-semibold text-ink">Missed training</h3>
-                {goal.missed.length === 0 ? <p className="mt-2 text-sm text-muted">No missed training sessions in this program view.</p> : <ul className="mt-3 space-y-2">{goal.missed.map((item) => <li className="rounded-xl bg-sunken p-3 text-sm" key={`${item.programId}-${item.prescriptionTitle}-${item.scheduledDate}`}><p className="font-semibold">{item.prescriptionTitle}</p><p className="mt-1 text-muted">{formatTrainingDate(item.scheduledDate)}</p></li>)}</ul>}
-              </section>
-            </div>
           </article>
         );
       })}

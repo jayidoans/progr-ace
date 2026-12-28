@@ -19,11 +19,21 @@ export function TrainingImportForm({ raceGoals }: { raceGoals: ProgramRaceGoal[]
 export function ImportPreview({ previewId, plan, warnings, importedProgramId }: { previewId: string; plan: NormalizedTrainingPlan; warnings: ImportIssue[]; importedProgramId: string | null }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-surface p-6 border border-line">
-        <dl className="grid gap-4 sm:grid-cols-4"><div><dt className="text-xs font-semibold text-muted">Program</dt><dd className="mt-1 font-semibold">{plan.name}</dd></div><div><dt className="text-xs font-semibold text-muted">Weeks</dt><dd className="mt-1 font-semibold">{plan.weeks.length}</dd></div><div><dt className="text-xs font-semibold text-muted">Sessions</dt><dd className="mt-1 font-semibold">{plan.weeks.reduce((sum, week) => sum + week.prescriptions.length, 0)}</dd></div><div><dt className="text-xs font-semibold text-muted">Status after import</dt><dd className="mt-1 font-semibold">DRAFT</dd></div></dl>
+      <section className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
+        <p className="text-sm font-semibold">{plan.name} · draft after import</p>
+        <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">{plan.weeks.reduce((sum, week) => sum + week.prescriptions.length, 0)}</p>
+        <p className="text-sm text-muted">sessions across {plan.weeks.length} weeks</p>
       </section>
       {warnings.length > 0 ? <section className="rounded-2xl bg-warn-soft p-5 text-sm text-warn"><h2 className="font-semibold">Needs review</h2><ul className="mt-2 list-disc space-y-1 pl-5">{warnings.map((warning, index) => <li key={`${warning.row}-${index}`}>{warning.row ? `Row ${warning.row}: ` : ""}{warning.message}</li>)}</ul></section> : null}
-      {plan.weeks.map((week) => <section className="rounded-2xl bg-surface p-5 border border-line" key={week.weekNumber}><h2 className="font-semibold">Week {week.weekNumber} — {week.phase}</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">{Array.from({ length: 7 }, (_, dayIndex) => { const date = new Date(`${week.startDate}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + dayIndex); const iso = date.toISOString().slice(0, 10); const items = week.prescriptions.filter((item) => item.scheduledDate === iso); return <div className="min-h-28 rounded-lg border border-line p-3" key={iso}><p className="text-xs font-semibold text-muted">{["MON","TUE","WED","THU","FRI","SAT","SUN"][dayIndex]}</p>{items.length === 0 ? <p className="mt-3 text-sm text-muted">Rest day</p> : items.map((item) => <div className="mt-3" key={item.session}><p className="text-xs font-semibold text-accent">{item.trainingMenu}</p><p className="mt-1 text-sm font-semibold">{item.title}</p><p className="text-xs text-muted">{item.components.length} component{item.components.length === 1 ? "" : "s"}</p></div>)}</div>; })}</div></section>)}
+      {plan.weeks.map((week) => <section key={week.weekNumber}>
+        <h2 className="text-base font-semibold">Week {week.weekNumber} <span className="font-normal text-muted">· {week.phase}</span></h2>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
+          {week.prescriptions.map((item) => <li className="flex flex-wrap items-baseline justify-between gap-2 py-2.5" key={item.session}>
+            <span className="text-sm font-semibold">{item.title} <span className="font-medium text-muted">{item.trainingMenu.toLowerCase()} · {item.components.length} component{item.components.length === 1 ? "" : "s"}</span></span>
+            <span className="text-xs tabular-nums text-muted">{new Date(`${item.scheduledDate}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
+          </li>)}
+        </ul>
+      </section>)}
       {importedProgramId ? <a className="inline-flex rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent" href={`/dashboard/training/${importedProgramId}`}>Open training program</a> : <form action={confirmTrainingImport}><input name="previewId" type="hidden" value={previewId} /><button className="rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent hover:opacity-90" type="submit">Add as draft program</button></form>}
     </div>
   );
