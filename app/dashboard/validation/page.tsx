@@ -4,6 +4,7 @@ import { Avatar, primaryButton } from "@/src/features/coaching/components/coach-
 import { EvaluationStateBadge } from "@/src/features/evaluation/components/status-summary";
 import { formatTrainingDate } from "@/src/features/training/format";
 import { getValidationReviewQueue } from "@/src/features/validation/queries";
+import { CountUp } from "@/src/features/ui/count-up";
 
 export default async function ValidationQueuePage() {
   const reviews = await getValidationReviewQueue();
@@ -19,7 +20,7 @@ export default async function ValidationQueuePage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
-          <p className="mt-2 text-6xl font-semibold tracking-tight tabular-nums">{unresolved.length}</p>
+          <p className="mt-2 text-6xl font-semibold tracking-tight tabular-nums"><CountUp value={unresolved.length} /></p>
           <p className="text-sm text-muted">{unresolved.length === 1 ? "session waiting" : "sessions waiting"}</p>
         </div>
         {unresolved[0] ? <Link className={primaryButton} href={`/dashboard/validation/${unresolved[0].claim_id}`}>Review next session</Link> : null}

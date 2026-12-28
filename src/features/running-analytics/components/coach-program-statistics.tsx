@@ -70,7 +70,7 @@ export function CoachProgramStatistics({ data }: { data: ProgramRunningAnalytics
                     >
                       <div className="flex h-48 items-end justify-center gap-1.5">
                         <div
-                          className="w-6 rounded-t bg-line-strong"
+                          className="pa-grow-y w-6 rounded-t bg-line-strong"
                           style={{ height: `${(100 / maximumPercent) * 100}%` }}
                           title="Target: 100%"
                         />
@@ -78,7 +78,7 @@ export function CoachProgramStatistics({ data }: { data: ProgramRunningAnalytics
                           <div className="flex h-full w-7 items-end justify-center pb-1 text-sm font-semibold text-muted" title="No recorded distance">—</div>
                         ) : (
                           <div
-                            className={`w-6 rounded-t ${achieved ? "bg-accent" : "bg-warn"}`}
+                            className={`pa-grow-y w-6 rounded-t ${achieved ? "bg-accent" : "bg-warn"}`}
                             style={{ height: `${actualHeight}%` }}
                             title={`Actual: ${formatPercent(week.actualPercent)}`}
                           />

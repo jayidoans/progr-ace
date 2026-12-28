@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { CountUp } from "@/src/features/ui/count-up";
+
 export const primaryButton = "pa-press inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-on-accent disabled:opacity-60";
 export const outlineButton = "pa-press inline-flex min-h-11 items-center justify-center rounded-xl border border-line-strong px-4 text-sm font-semibold hover:bg-sunken";
 
@@ -46,7 +48,7 @@ export function ProgressRing({ ratio, size = "h-24 w-24" }: { ratio: number; siz
       <circle className="stroke-line" cx="50" cy="50" fill="none" r="42" strokeWidth="9" />
       {ratio > 0 ? (
         <circle
-          className="stroke-accent" cx="50" cy="50" fill="none" r="42" strokeLinecap="round" strokeWidth="9"
+          className="pa-ring stroke-accent" cx="50" cy="50" fill="none" r="42" strokeLinecap="round" strokeWidth="9"
           strokeDasharray={`${Math.min(ratio, 1) * circumference} ${circumference}`} transform="rotate(-90 50 50)"
         />
       ) : null}
@@ -70,7 +72,7 @@ export function InsightCard({ label, value, unit, detail, children }: {
       <div>
         <p className="text-sm font-semibold">{label}</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
-          {value}{unit ? <span className="ml-1 text-lg font-medium text-muted">{unit}</span> : null}
+          {typeof value === "string" || typeof value === "number" ? <CountUp value={value} /> : value}{unit ? <span className="ml-1 text-lg font-medium text-muted">{unit}</span> : null}
         </p>
         {detail ? <p className="mt-1 text-sm text-muted">{detail}</p> : null}
       </div>

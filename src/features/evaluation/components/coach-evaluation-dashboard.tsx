@@ -9,6 +9,7 @@ import { formatTrainingDate } from "@/src/features/training/format";
 import { summarizeCoachTrainingInsights } from "@/src/features/training-insights/coach-presentation";
 import { WeekTrend } from "@/src/features/training-insights/components/coach-training-insights";
 import type { CoachTrainingInsightsProjection } from "@/src/features/training-insights/queries";
+import { CountUp } from "@/src/features/ui/count-up";
 
 /** The review and missed lists are capped by the query. */
 const LIST_LIMIT = 8;
@@ -55,7 +56,7 @@ export function CoachEvaluationDashboard({
           <div>
             <h2 className="text-sm font-semibold" id="review-heading">Waiting for your review</h2>
             <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">
-              {waiting}{waiting === LIST_LIMIT ? "+" : ""}
+              <CountUp value={waiting} />{waiting === LIST_LIMIT ? "+" : ""}
             </p>
             <p className="mt-2 text-sm text-muted tabular-nums">
               This week: {week.missed} missed · {week.athletesRequiringFollowUp} {week.athletesRequiringFollowUp === 1 ? "athlete needs" : "athletes need"} follow-up

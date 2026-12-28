@@ -4,6 +4,7 @@ import { ProgressRing } from "@/src/features/ui/kit";
 import { validationLabel } from "@/src/features/validation/format";
 import type { AthleteWeek } from "../athlete-week";
 import { addDays } from "../athlete-week-model";
+import { CountUp } from "@/src/features/ui/count-up";
 
 const dateLabel = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
@@ -63,7 +64,7 @@ export function AthleteWeekView({ week, programId, automatic, readOnly }: {
               <p className="text-sm font-medium text-muted">{relativeDay(focus.date, today)}</p>
               {focus.distanceM !== null ? (
                 <p className="mt-2 text-6xl font-semibold tabular-nums tracking-tight">
-                  {kilometres(focus.distanceM)}
+                  <CountUp value={kilometres(focus.distanceM)} />
                   <span className="ml-1 text-2xl font-medium text-muted">km</span>
                 </p>
               ) : null}

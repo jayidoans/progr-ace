@@ -23,7 +23,7 @@ export function AthleteMobileNavigation() {
           <Link
             aria-current={active ? "page" : undefined}
             aria-label={label}
-            className={`flex min-h-12 min-w-12 flex-col items-center justify-center rounded-2xl px-2 text-[10px] font-semibold transition-colors ${
+            className={`flex min-h-12 min-w-12 flex-col items-center justify-center rounded-2xl px-2 text-[11px] font-semibold transition-colors ${
               active ? "bg-accent text-on-accent" : "text-muted hover:bg-accent-soft hover:opacity-80"
             }`}
             href={href}

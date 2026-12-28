@@ -1,5 +1,6 @@
 import { completeCoachedRaceGoal } from "@/src/features/race-goals/actions";
 import { outlineButton, primaryButton } from "@/src/features/ui/kit";
+import { SubmitButton } from "@/src/features/ui/submit-button";
 
 /** Confirms, then closes the athlete's race goal so the program moves to history. */
 export function FinishProgramForm({ athleteId, goalId }: { athleteId: string; goalId: string }) {
@@ -12,7 +13,7 @@ export function FinishProgramForm({ athleteId, goalId }: { athleteId: string; go
       <form action={completeCoachedRaceGoal} className="mt-3">
         <input name="athleteId" type="hidden" value={athleteId} />
         <input name="goalId" type="hidden" value={goalId} />
-        <button className={primaryButton} type="submit">Yes, finish it</button>
+        <SubmitButton className={primaryButton} pendingLabel="Finishing…">Yes, finish it</SubmitButton>
       </form>
     </details>
   );

@@ -16,7 +16,7 @@ export function ComplianceBar({ counts }: { counts: ComplianceCounts }) {
   if (shown.length === 0) return <p className="text-xs text-muted">No sessions yet.</p>;
   return (
     <div>
-      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+      <div aria-hidden="true" className="pa-grow-x flex h-2 gap-0.5 overflow-hidden rounded-full">
         {shown.map(([state, color]) => (
           <span className={color} key={state} style={{ flexGrow: counts[state] }} />
         ))}

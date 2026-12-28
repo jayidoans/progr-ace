@@ -62,7 +62,7 @@ export function FieldHelp({ label, children }: { label: string; children: ReactN
       </button>
       {isOpen ? (
         <span
-          className="absolute left-0 top-7 z-20 w-64 rounded-xl bg-gray-900 px-3 py-2 text-xs font-normal leading-5 text-white shadow-lg"
+          className="pa-pop pa-pop-left absolute left-0 top-7 z-20 w-64 rounded-xl bg-gray-900 px-3 py-2 text-xs font-normal leading-5 text-white shadow-lg"
           id={descriptionId}
           role="tooltip"
         >

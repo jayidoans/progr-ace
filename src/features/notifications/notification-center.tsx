@@ -116,10 +116,10 @@ export function NotificationCenter({ initialUnreadCount }: { initialUnreadCount:
         <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        {badge ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-5 text-on-accent">{badge}</span> : null}
+        {badge ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[11px] font-semibold leading-5 text-on-accent">{badge}</span> : null}
       </button>
       {open ? (
-        <section aria-label="Notifications" className="absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,32rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface text-ink shadow-xl">
+        <section aria-label="Notifications" className="pa-pop absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,32rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface text-ink shadow-xl">
           <div className="sticky top-0 flex items-end justify-between gap-2 border-b border-line bg-surface px-4 py-3">
             <div>
               <h2 className="text-sm font-semibold">Notifications</h2>

@@ -100,7 +100,7 @@ export function WeeklyTrainingCalendar({
         {days.map((day) => (
           <li className={`flex gap-3 py-3 ${day.isAfterCancellation ? "text-muted" : ""}`} key={day.isoDate}>
             <div className={`flex w-12 shrink-0 flex-col items-center self-start rounded-xl py-1.5 ${day.isoDate === today ? "bg-accent text-on-accent" : day.prescriptions.length ? "bg-accent-soft" : "bg-sunken"}`}>
-              <span className="text-[10px] font-semibold">{day.label}</span>
+              <span className="text-[11px] font-semibold">{day.label}</span>
               <span className="text-lg font-semibold tabular-nums">{day.day}</span>
             </div>
             <div className="min-w-0 flex-1 self-center">

@@ -20,7 +20,7 @@ export function WeekTrend({ summary }: { summary: CoachTrainingInsightsSummary }
       <span aria-label={weeks.map((week) => week.label).join(". ")} className="flex h-10 items-end gap-1" role="img">
         {weeks.map((week) => (
           <span className="relative h-full w-2.5 overflow-hidden rounded-sm bg-sunken" key={week.key} title={week.label}>
-            {week.ratio === null ? null : <span className="absolute inset-x-0 bottom-0 bg-accent" style={{ height: `${Math.min(week.ratio, 1) * 100}%` }} />}
+            {week.ratio === null ? null : <span className="pa-grow-y absolute inset-x-0 bottom-0 bg-accent" style={{ height: `${Math.min(week.ratio, 1) * 100}%` }} />}
           </span>
         ))}
       </span>

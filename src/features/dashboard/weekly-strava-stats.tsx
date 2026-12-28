@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { StravaWeeklyProgress } from "@/src/features/dashboard/queries";
 import { formatTrainingDate } from "@/src/features/training/format";
+import { CountUp } from "@/src/features/ui/count-up";
 
 const km = (distanceM: number) => (distanceM / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 });
 
@@ -26,16 +27,16 @@ export function WeeklyStravaProgress({ progress }: { progress: StravaWeeklyProgr
         </>
       ) : (
         <>
-          <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">{km(current.distanceM)}<span className="ml-2 text-2xl font-medium text-muted">km</span></p>
+          <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums"><CountUp value={km(current.distanceM)} /><span className="ml-2 text-2xl font-medium text-muted">km</span></p>
           <p className="text-sm text-muted">{current.runs} {current.runs === 1 ? "run" : "runs"} · {hours(current.durationSec)}</p>
           <ol aria-label="Running distance in the last weeks" className="mt-6 grid grid-cols-6 gap-2">
             {progress.weeks.map((week) => (
               <li className="text-center" key={week.startDate}>
                 <span className="flex h-24 items-end justify-center">
-                  <span aria-hidden="true" className={`w-full max-w-8 rounded-t-md ${week === current ? "bg-accent" : "bg-line-strong"}`} style={{ height: `${Math.max(2, (week.distanceM / longest) * 100)}%` }} />
+                  <span aria-hidden="true" className={`pa-grow-y w-full max-w-8 rounded-t-md ${week === current ? "bg-accent" : "bg-line-strong"}`} style={{ height: `${Math.max(2, (week.distanceM / longest) * 100)}%` }} />
                 </span>
                 <span className="mt-1 block text-xs font-semibold tabular-nums">{km(week.distanceM)}</span>
-                <span className="block text-[10px] text-muted">{formatTrainingDate(week.startDate).replace(/^\w+, /, "").replace(/ \d{4}$/, "")}</span>
+                <span className="block text-[11px] text-muted">{formatTrainingDate(week.startDate).replace(/^\w+, /, "").replace(/ \d{4}$/, "")}</span>
               </li>
             ))}
           </ol>

@@ -5,6 +5,7 @@ import { Avatar, outlineButton, primaryButton } from "@/src/features/coaching/co
 import { formatTrainingDate } from "@/src/features/training/format";
 import type { getTrainingDashboardData } from "@/src/features/training/queries";
 import { TrainingImportForm } from "@/src/features/training-import/components";
+import { CountUp } from "@/src/features/ui/count-up";
 
 type Data = Awaited<ReturnType<typeof getTrainingDashboardData>>;
 
@@ -49,7 +50,7 @@ export function CoachTrainingView({
 
       <section aria-labelledby="waiting-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
         <h2 className="text-sm font-semibold" id="waiting-heading">Waiting for a plan</h2>
-        <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">{waiting.length}</p>
+        <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums"><CountUp value={waiting.length} /></p>
         {activeGoals.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Athletes appear here after they choose you as their coach and set a race goal.</p>
         ) : waiting.length === 0 ? (

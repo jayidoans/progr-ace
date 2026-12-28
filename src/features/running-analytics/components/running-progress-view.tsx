@@ -18,7 +18,7 @@ function OutcomeRow({ week }: { week: WeeklyRunningAnalytics }) {
   const total = Object.values(week.outcomes).reduce((sum, value) => sum + value, 0);
   return <div className="rounded-xl border border-line p-3">
     <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm"><span className="font-semibold">Week {week.weekNumber}</span><span className="text-muted">{total} sessions</span></div>
-    <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-sunken" aria-label={`Week ${week.weekNumber} session outcomes`}>
+    <div className="pa-grow-x mt-2 flex h-3 overflow-hidden rounded-full bg-sunken" aria-label={`Week ${week.weekNumber} session outcomes`}>
       {outcomeLabels.map((state) => week.outcomes[state] > 0 ? <span className={outcomeTone[state]} key={state} style={{ width: `${(week.outcomes[state] / Math.max(total, 1)) * 100}%` }} title={`${state}: ${week.outcomes[state]}`} /> : null)}
     </div>
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">

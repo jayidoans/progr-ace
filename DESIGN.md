@@ -86,6 +86,17 @@ Pakai dari `src/features/ui/kit.tsx`: `PageHeader`, `InsightCard` (satu angka, s
 
 Latar terang memakai putih dan abu netral tanpa semburat hijau. Hijau hanya untuk aksi, status berhasil, dan progres.
 
+## Gerak
+
+Aturannya mengikuti panduan Emil Kowalski; semua ada di `app/globals.css`.
+
+- Masuk dan buka memakai `--ease-out`, 150–250 ms; grafik dan cincin 500–700 ms sekali saat muncul.
+- Halaman atau konten yang baru muncul memudar naik 6 px. Menu dan popup tumbuh dari tombol pembukanya.
+- Kelas: `pa-pop`, `pa-grow-x`, `pa-grow-y`, `pa-ring`. Angka besar memakai `CountUp`.
+- Entrance memakai fill `backwards` supaya tidak meninggalkan `transform` yang mengurung elemen `fixed`.
+- Mati otomatis pada *reduce motion* dan saat mencetak.
+- Teks fungsional minimal 11 px.
+
 ## Belum diterapkan
 
 Halaman demo sengaja tidak diubah. Transisi modal dan toast belum ada; grafik minggu di halaman program Coach masih gaya batang lama.

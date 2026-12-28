@@ -9,6 +9,7 @@ import { formatTrainingDate } from "@/src/features/training/format";
 import { canShowDistanceRatio, presentDistanceCoverage } from "@/src/features/training-insights/presentation";
 import type { ProgramTrainingInsights, TrainingInsightWeek } from "@/src/features/training-insights/types";
 import { InsightCard, primaryButton, ProgressRing } from "@/src/features/ui/kit";
+import { CountUp } from "@/src/features/ui/count-up";
 
 function firstName(name: string | null | undefined) {
   return name?.trim().split(/\s+/)[0] || "athlete";
@@ -50,7 +51,7 @@ export function AthleteEvaluationDashboard({
               <p className="text-sm font-semibold">{days === null ? "Your race" : days > 0 ? "Race day in" : days === 0 ? "Race day" : "Race was"}</p>
               {days === null || days === 0 ? null : (
                 <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">
-                  {Math.abs(days)}<span className="ml-2 text-2xl font-medium text-muted">{Math.abs(days) === 1 ? "day" : "days"}{days < 0 ? " ago" : ""}</span>
+                  <CountUp value={Math.abs(days)} /><span className="ml-2 text-2xl font-medium text-muted">{Math.abs(days) === 1 ? "day" : "days"}{days < 0 ? " ago" : ""}</span>
                 </p>
               )}
               <h2 className="mt-1 break-words text-xl font-semibold" id="race-heading">{data.activeGoal.race.name}</h2>
@@ -163,7 +164,7 @@ function Trend({ weeks, programId }: { weeks: TrainingInsightWeek[]; programId: 
             key={week.id}
             title={`Week ${week.weekNumber}: ${presentDistanceCoverage(week.actualDistance).value} of ${presentDistanceCoverage(week.plannedDistance).value}`}
           >
-            <span className="absolute inset-x-0 bottom-0 bg-accent" style={{ height: `${ratio * 100}%` }} />
+            <span className="pa-grow-y absolute inset-x-0 bottom-0 bg-accent" style={{ height: `${ratio * 100}%` }} />
           </span>
         );
       })}

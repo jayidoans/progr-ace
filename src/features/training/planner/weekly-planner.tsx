@@ -20,6 +20,7 @@ import type { PrescriptionWithComponents, TrainingScheduleWeek } from "@/src/fea
 import { formatTrainingDate } from "@/src/features/training/format";
 import { FieldHelp } from "@/src/features/ui/field-help";
 import { outlineButton, primaryButton } from "@/src/features/ui/kit";
+import { CountUp } from "@/src/features/ui/count-up";
 
 const input =
   "mt-1.5 min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft";
@@ -307,7 +308,7 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-ink">Draft weekly plan</h3>
-          <p><span className="text-5xl font-semibold tracking-tight tabular-nums">{sessionCount}</span><span className="ml-2 text-muted">{sessionCount === 1 ? "session" : "sessions"}</span></p>
+          <p><span className="text-5xl font-semibold tracking-tight tabular-nums"><CountUp value={sessionCount} /></span><span className="ml-2 text-muted">{sessionCount === 1 ? "session" : "sessions"}</span></p>
           <p className="text-xs text-muted">{sessionCount === 0 ? "Add at least one training session before publishing this week." : "Not visible to the athlete until you publish."}</p>
         </div>
         <form action={publishWeeklyTrainingPlan}>

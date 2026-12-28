@@ -127,3 +127,59 @@ button:not(:disabled):active { transform: scale(0.97); }
 @keyframes pa-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
 .pa-dot { animation: pa-dot 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pa-dot { animation: none; } }
+
+/* Motion. Short, ease-out, and only transform and opacity unless noted.
+ * Entrances use `backwards` so no transform is left behind to trap fixed children. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  interpolate-size: allow-keywords;
+}
+
+@keyframes pa-enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pa-pop { from { opacity: 0; transform: scale(0.96); } }
+@keyframes pa-grow-x { from { transform: scaleX(0); } }
+@keyframes pa-grow-y { from { transform: scaleY(0); } }
+@keyframes pa-ring { from { stroke-dasharray: 0 264; } }
+
+/* Whatever newly lands in a page (a route, or content replacing its skeleton) eases in. */
+main > * { animation: pa-enter 240ms var(--ease-out) backwards; }
+/* Result and error messages announce themselves. */
+main [role="status"], main [role="alert"] { animation: pa-enter 240ms var(--ease-out) backwards; }
+
+/* Menus and popovers grow from the control that opened them. */
+.pa-pop { animation: pa-pop 180ms var(--ease-out) backwards; transform-origin: top right; }
+.pa-pop-left { transform-origin: top left; }
+
+/* Charts draw once, from their baseline. */
+.pa-grow-x { animation: pa-grow-x 500ms var(--ease-out) backwards; transform-origin: left; }
+.pa-grow-y { animation: pa-grow-y 500ms var(--ease-out) backwards; transform-origin: bottom; }
+.pa-ring { animation: pa-ring 700ms var(--ease-out) backwards; }
+
+/* Disclosure sections open and close. Browsers without ::details-content just snap. */
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 220ms var(--ease-out), overflow 220ms allow-discrete, content-visibility 220ms allow-discrete;
+}
+details[open]::details-content { height: auto; overflow: visible; }
+
+dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+}
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: scale(0.96); } }
+
+/* Zero specificity, so buttons and .pa-press keep their own press transition. */
+:where(a, summary, input, select, textarea) { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  main > *, main [role="status"], main [role="alert"], .pa-pop, .pa-grow-x, .pa-grow-y, .pa-ring { animation: none; }
+  details::details-content, dialog { transition: none; }
+}
+
+@media print {
+  *, *::before, *::after, details::details-content { animation: none !important; transition: none !important; }
+}

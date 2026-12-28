@@ -89,7 +89,7 @@ function GroupedNavigationLinks({
                 className={
                   mobile
                     ? "mt-1 space-y-1 pl-2"
-                    : "absolute left-0 top-full z-30 mt-1 min-w-56 rounded-xl border border-line bg-surface p-2 shadow-lg"
+                    : "pa-pop pa-pop-left absolute left-0 top-full z-30 mt-1 min-w-56 rounded-xl border border-line bg-surface p-2 shadow-lg"
                 }
                 role="menu"
               >
@@ -165,7 +165,7 @@ export function DashboardNavigation({
 
       {open ? (
         <div
-          className="absolute left-0 right-0 top-full z-20 border-t border-line bg-surface shadow-lg lg:hidden"
+          className="pa-pop absolute left-0 right-0 top-full z-20 border-t border-line bg-surface shadow-lg lg:hidden"
           id="mobile-navigation"
         >
           <nav
