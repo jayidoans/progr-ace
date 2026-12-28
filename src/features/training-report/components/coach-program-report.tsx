@@ -39,10 +39,7 @@ function WeeklyFulfillmentChart({ weeks }: { weeks: CoachProgramReport["weeks"] 
   return (
     <section className={styles.fulfillmentChart} aria-labelledby="fulfillment-chart-title">
       <div className={styles.chartHeading}>
-        <div>
-          <p className={styles.eyebrow}>Training overview</p>
-          <h2 id="fulfillment-chart-title">Weekly distance fulfillment</h2>
-        </div>
+        <h2 id="fulfillment-chart-title">Weekly distance fulfillment</h2>
         <div className={styles.chartLegend} aria-label="Chart legend">
           <span><i className={styles.targetLegend} /> Target</span>
           <span><i className={styles.reachedLegend} /> Actual: target reached</span>
@@ -131,7 +128,7 @@ export function CoachProgramReportView({
 }) {
   const { context, summary } = report;
   return (
-    <main className="mx-auto max-w-5xl space-y-6 pb-10">
+    <main className="mx-auto max-w-5xl space-y-4 pb-10">
       <div className={`flex flex-wrap items-center justify-between gap-3 ${styles.screenOnly}`}>
         <Link className="text-sm font-semibold text-accent" href={`/dashboard/coaching/athletes/${context.athleteId}`}>← Athlete evaluation</Link>
         <PrintProgramReportButton athleteName={context.athleteName} programName={context.programName} />
@@ -140,7 +137,7 @@ export function CoachProgramReportView({
       <section className={styles.reportSheet}>
         <header className={styles.reportHeader}>
           <div>
-            <p className={styles.eyebrow}>Athlete training report</p>
+            <p className={styles.reportMeta}>Athlete training report</p>
             <h1>{context.programName}</h1>
             <p className={styles.reportAthlete}>{context.athleteName} · {context.raceName}</p>
             <p className={styles.reportMeta}>Program schedule · {formatTrainingDate(context.programStartDate)}–{formatTrainingDate(context.programEndDate)} · {context.programStatus}</p>
@@ -156,23 +153,17 @@ export function CoachProgramReportView({
         </header>
 
         <section className={styles.summarySection}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.eyebrow}>Program fulfillment</p>
-              <h2>Training at a glance</h2>
-            </div>
-            <p className={styles.outcomeSummary}><OutcomeSummary outcomes={summary.compliance} /></p>
-          </div>
-          <dl className={styles.metricGrid}>
-            <Metric accent="blue" label="Average weekly fulfillment" value={formatPercent(summary.averageWeeklyFulfillmentPercent)} />
-            <Metric accent="green" label="Total training time" value={coverageValue(summary.totalClaimedRunningDuration, formatDurationSeconds)} />
-            <Metric accent="purple" label="Total training distance" value={coverageValue(summary.totalClaimedRunningDistance, formatDistanceM)} />
+          <h2>Training at a glance</h2>
+          <dl className={styles.hero}>
+            <Metric label="Average weekly fulfillment" value={formatPercent(summary.averageWeeklyFulfillmentPercent)} />
+            <Metric label="Total training distance" value={coverageValue(summary.totalClaimedRunningDistance, formatDistanceM)} />
+            <Metric label="Total training time" value={coverageValue(summary.totalClaimedRunningDuration, formatDurationSeconds)} />
           </dl>
+          <p className={styles.outcomeSummary}><OutcomeSummary outcomes={summary.compliance} /></p>
           <WeeklyFulfillmentChart weeks={report.weeks} />
         </section>
 
         <section className={styles.weeklySection}>
-          <p className={styles.eyebrow}>Full schedule</p>
           <h2>Weekly program schedule and fulfillment</h2>
           <p className={styles.sectionDescription}>Each week includes planned running distance, submitted running evidence, session outcomes, and Coach feedback where recorded.</p>
           <div className={styles.weekList}>
@@ -197,15 +188,15 @@ export function CoachProgramReportView({
           </div>
         </section>
 
-        <section className={`mt-8 border-t border-line pt-6 ${styles.keepTogether}`}>
-          <h2 className="text-lg font-semibold text-ink">Race result</h2>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-4">
-            <Metric accent="blue" label="Race day" value={formatRaceDate(context.raceDate)} />
-            <Metric accent="green" label="Initial target" value={context.targetFinishTimeSec ? formatDuration(context.targetFinishTimeSec) : "Not set"} />
-            <Metric accent="purple" label="Actual" value={raceResult?.status === "FINISHED" && raceResult.finishTimeSec !== null ? formatDuration(raceResult.finishTimeSec) : "—"} />
-            <Metric accent="blue" label="Outcome" value={raceResult ? raceResultStatusLabel(raceResult.status) : "Not recorded"} />
+        <section className={`${styles.raceSection} ${styles.keepTogether}`}>
+          <h2>Race result</h2>
+          <dl className={styles.hero}>
+            <Metric label="Finish time" value={raceResult?.status === "FINISHED" && raceResult.finishTimeSec !== null ? formatDuration(raceResult.finishTimeSec) : "—"} />
+            <Metric label="Race day" value={formatRaceDate(context.raceDate)} />
+            <Metric label="Initial target" value={context.targetFinishTimeSec ? formatDuration(context.targetFinishTimeSec) : "Not set"} />
           </dl>
-          {raceResult ? <div className="mt-4 rounded-xl bg-sunken p-3 text-sm"><p className="font-semibold text-ink">{formatDifferenceText(targetDifferenceSec(raceResult, context.targetFinishTimeSec))}</p>{raceResult.notes ? <p className="mt-2 whitespace-pre-wrap text-ink">{raceResult.notes}</p> : null}</div> : null}
+          <p className={styles.outcomeSummary}>Outcome: {raceResult ? raceResultStatusLabel(raceResult.status) : "Not recorded"}</p>
+          {raceResult ? <div className={styles.raceNote}><p className="font-semibold">{formatDifferenceText(targetDifferenceSec(raceResult, context.targetFinishTimeSec))}</p>{raceResult.notes ? <p className={styles.coachComment}>{raceResult.notes}</p> : null}</div> : null}
         </section>
       </section>
       <footer className={styles.printFooter} aria-hidden="true">
@@ -216,6 +207,6 @@ export function CoachProgramReportView({
   );
 }
 
-function Metric({ accent, label, value }: { accent: "blue" | "green" | "purple"; label: string; value: string }) {
-  return <div className={`${styles.metric} ${styles[`metric${accent}`]}`}><dt>{label}</dt><dd>{value}</dd></div>;
+function Metric({ label, value }: { label: string; value: string }) {
+  return <div><dt>{label}</dt>{value === "—" ? <dd className={styles.empty}>Not available yet</dd> : <dd>{value}</dd>}</div>;
 }

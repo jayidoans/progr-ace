@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { DotLoader } from "@/src/features/ui/kit";
+
 import {
   loadRecentNotifications,
   markAllNotificationsRead,
@@ -117,13 +119,16 @@ export function NotificationCenter({ initialUnreadCount }: { initialUnreadCount:
         {badge ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-5 text-on-accent">{badge}</span> : null}
       </button>
       {open ? (
-        <section aria-label="Notifications" className="absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,30rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-line bg-surface p-3 text-ink shadow-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
-            <h2 className="font-semibold">Notifications</h2>
+        <section aria-label="Notifications" className="absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,32rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-line bg-surface text-ink shadow-xl">
+          <div className="sticky top-0 flex items-end justify-between gap-2 border-b border-line bg-surface px-4 py-3">
+            <div>
+              <h2 className="text-sm font-semibold">Notifications</h2>
+              <p className="text-xs text-muted"><span className="mr-1 text-2xl font-semibold tabular-nums text-ink">{unreadCount}</span>unread</p>
+            </div>
             {unreadCount > 0 ? <button className="min-h-9 text-xs font-semibold text-accent hover:underline disabled:opacity-50" disabled={busy} onClick={markAll} type="button">Mark all as read</button> : null}
           </div>
-          {error ? <p className="mt-3 text-sm text-danger" role="alert">Notifications could not be updated. Please try again.</p> : null}
-          {items === null && !error ? <p className="py-5 text-sm text-muted">Loading notifications…</p> : null}
+          {error ? <p className="px-4 py-3 text-sm text-danger" role="alert">Notifications could not be updated. Please try again.</p> : null}
+          {items === null && !error ? <p className="px-4 py-6"><DotLoader label="Loading notifications" /></p> : null}
           {items ? <NotificationCenterList busy={busy} items={items} onOpen={(item) => void openItem(item)} /> : null}
         </section>
       ) : null}

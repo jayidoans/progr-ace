@@ -84,4 +84,6 @@ Pakai dari `src/features/ui/kit.tsx`: `PageHeader`, `InsightCard` (satu angka, s
 
 ## Belum diterapkan
 
-Transisi modal dan toast; grafik minggu di halaman program Coach masih gaya batang lama.
+Halaman demo sengaja tidak diubah. Transisi modal dan toast belum ada; grafik minggu di halaman program Coach masih gaya batang lama.
+
+Laporan cetak selalu memakai palet terang (seperti kertas), termasuk saat aplikasi dalam dark mode.

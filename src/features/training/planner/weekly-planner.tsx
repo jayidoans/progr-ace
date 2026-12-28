@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import type React from "react";
 
 import {
   createPublishedTrainingSession,
@@ -16,7 +17,9 @@ import {
 } from "@/src/features/training/actions";
 import { TRAINING_MENUS, WORKOUT_TYPES } from "@/src/features/training-import/template";
 import type { PrescriptionWithComponents, TrainingScheduleWeek } from "@/src/features/training/queries";
+import { formatTrainingDate } from "@/src/features/training/format";
 import { FieldHelp } from "@/src/features/ui/field-help";
+import { outlineButton, primaryButton } from "@/src/features/ui/kit";
 
 const input =
   "mt-1.5 min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft";
@@ -75,6 +78,44 @@ function componentPayload(components: ComponentDraft[]) {
   })));
 }
 
+const PRIMARY_FIELDS = [
+  ["targetDistanceM", "Target distance (m)", "The distance for this component, entered in metres."],
+  ["targetDurationSec", "Target duration (sec)", "The duration for this component, entered in seconds."],
+] as const;
+
+const ADVANCED_FIELDS = [
+  ["repetitions", "Repetitions", "How many times the athlete repeats this workout component."],
+  ["distancePerRepM", "Distance per rep (m)", "The distance for each repetition, entered in metres."],
+  ["recoveryDurationSec", "Recovery (sec)", "The recovery time between repetitions, entered in seconds."],
+  ["targetPaceMinSecPerKm", "Pace min (sec/km)", "The slower end of the pace range, entered as seconds per kilometre."],
+  ["targetPaceMaxSecPerKm", "Pace max (sec/km)", "The faster end of the pace range, entered as seconds per kilometre."],
+] as const;
+
+/** One planned session as a row that opens into its editor. */
+function SessionRow({ prescription, children }: { prescription: PrescriptionWithComponents; children: React.ReactNode }) {
+  return (
+    <details>
+      <summary className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{prescription.title}</span>
+          <span className="block text-xs text-muted">{formatTrainingDate(prescription.scheduled_date)}</span>
+        </span>
+        <span className="text-sm font-semibold text-accent">Edit</span>
+      </summary>
+      <div className="space-y-4 border-t border-line bg-sunken p-4">{children}</div>
+    </details>
+  );
+}
+
+function NumberField({ help, label, onChange, value }: { help: string; label: string; onChange: (value: string) => void; value: string }) {
+  return (
+    <label className="text-sm font-medium text-ink">
+      {label} <FieldHelp label={label}>{help}</FieldHelp>
+      <input className={input} min={1} onChange={(event) => onChange(event.target.value)} placeholder="Optional" type="number" value={value} />
+    </label>
+  );
+}
+
 function SessionForm({
   programId,
   week,
@@ -89,6 +130,7 @@ function SessionForm({
   today?: string;
 }) {
   const [components, setComponents] = useState(() => componentDrafts(prescription));
+  const [initiallyOpen] = useState(() => componentDrafts(prescription).map((component) => ADVANCED_FIELDS.some(([field]) => component[field] !== "")));
   const action = published
     ? prescription ? updatePublishedTrainingSession : createPublishedTrainingSession
     : prescription ? updateWeeklyTrainingSession : createWeeklyTrainingSession;
@@ -100,7 +142,7 @@ function SessionForm({
   };
 
   return (
-    <form action={action} className="space-y-5 rounded-2xl border border-line-strong bg-accent-soft p-4">
+    <form action={action} className="space-y-5">
       <input name="programId" type="hidden" value={programId} />
       {prescription ? (
         <input name="prescriptionId" type="hidden" value={prescription.id} />
@@ -133,7 +175,7 @@ function SessionForm({
       <div className="space-y-4">
         <div>
           <h4 className="font-semibold text-ink">Workout details</h4>
-          <p className="mt-1 text-sm text-muted">Add components in the order the athlete should complete them.</p>
+          <p className="mt-1 text-xs text-muted">In the order the athlete should complete them.</p>
         </div>
         {components.map((component, index) => (
           <fieldset className="space-y-4 rounded-2xl border border-line bg-surface p-4" key={index}>
@@ -145,32 +187,23 @@ function SessionForm({
                 </button>
               ) : null}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-3">
               <label className="text-sm font-medium text-ink">
                 Workout type <FieldHelp label="Workout type">The type of effort or activity for this part of the session.</FieldHelp>
                 <select className={input} onChange={(event) => updateComponent(index, "componentType", event.target.value)} value={component.componentType}>
                   {WORKOUT_TYPES.map((type) => <option key={type}>{type}</option>)}
                 </select>
               </label>
-              {([
-                ["targetDistanceM", "Target distance (m)", "The distance for this component, entered in metres."],
-                ["targetDurationSec", "Target duration (sec)", "The duration for this component, entered in seconds."],
-                ["repetitions", "Repetitions", "How many times the athlete repeats this workout component."],
-                ["distancePerRepM", "Distance per rep (m)", "The distance for each repetition, entered in metres."],
-                ["recoveryDurationSec", "Recovery (sec)", "The recovery time between repetitions, entered in seconds."],
-                ["targetPaceMinSecPerKm", "Pace min (sec/km)", "The slower end of the pace range, entered as seconds per kilometre."],
-                ["targetPaceMaxSecPerKm", "Pace max (sec/km)", "The faster end of the pace range, entered as seconds per kilometre."],
-              ] as const).map(([field, label, help]) => (
-                <label className="text-sm font-medium text-ink" key={field}>
-                  {label} {help ? <FieldHelp label={label}>{help}</FieldHelp> : null}
-                  <input className={input} min={1} onChange={(event) => updateComponent(index, field, event.target.value)} placeholder="Optional" type="number" value={component[field]} />
-                </label>
-              ))}
-              <label className="text-sm font-medium text-ink sm:col-span-2 lg:col-span-3">
-                Instruction
-                <textarea className={input} maxLength={2000} onChange={(event) => updateComponent(index, "instruction", event.target.value)} placeholder="Add optional instructions for the athlete..." rows={2} value={component.instruction} />
-              </label>
+              {PRIMARY_FIELDS.map(([field, label, help]) => <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}
             </div>
+            <details open={initiallyOpen[index]}>
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-accent">Intervals and pace</summary>
+              <div className="grid gap-4 sm:grid-cols-3">{ADVANCED_FIELDS.map(([field, label, help]) => <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}</div>
+            </details>
+            <label className="block text-sm font-medium text-ink">
+              Instruction
+              <textarea className={input} maxLength={2000} onChange={(event) => updateComponent(index, "instruction", event.target.value)} placeholder="Optional" rows={2} value={component.instruction} />
+            </label>
           </fieldset>
         ))}
         <button className="min-h-11 w-full rounded-xl border border-accent px-4 py-2 text-sm font-semibold text-accent hover:bg-accent-soft sm:w-auto" disabled={components.length >= 20} onClick={() => setComponents((current) => [...current, emptyComponent()])} type="button">
@@ -201,23 +234,19 @@ export function PublishedWeekEditor({ programId, today, week }: { programId: str
         {lockedCount > 0 ? <p className="mt-1 text-xs text-muted">{lockedCount} session{lockedCount === 1 ? " is" : "s are"} locked.</p> : null}
       </div>
 
-      {editablePrescriptions.map((prescription) => (
-        <details className="rounded-xl border border-line bg-surface" key={prescription.id}>
-          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-ink">
-            Edit {prescription.scheduled_date} · {prescription.title}
-          </summary>
-          <div className="border-t border-line p-4">
+      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        {editablePrescriptions.map((prescription) => (
+          <SessionRow key={prescription.id} prescription={prescription}>
             <SessionForm published prescription={prescription} programId={programId} today={today} week={week} />
+          </SessionRow>
+        ))}
+        <details>
+          <summary className="min-h-14 cursor-pointer px-4 py-4 text-sm font-semibold text-accent">+ Add Training Session</summary>
+          <div className="border-t border-line bg-sunken p-4">
+            <SessionForm published programId={programId} today={today} week={week} />
           </div>
         </details>
-      ))}
-
-      <details className="rounded-xl border border-line-strong bg-surface">
-        <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-accent">+ Add Training Session</summary>
-        <div className="border-t border-line-strong p-4">
-          <SessionForm published programId={programId} today={today} week={week} />
-        </div>
-      </details>
+      </div>
     </div>
   );
 }
@@ -270,66 +299,59 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
   const [entryMode, setEntryMode] = useState<"MANUAL" | "XLSX">("MANUAL");
   const canImport = week.prescriptions.length === 0;
 
+  const sessionCount = week.prescriptions.length;
+  const tab = (active: boolean) => `min-h-11 rounded-lg px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${active ? "bg-surface text-ink shadow-sm" : "text-muted"}`;
+
   return (
     <div className="mt-5 space-y-5 border-t border-line pt-5">
-      <div>
-        <h3 className="font-semibold text-ink">Draft weekly plan</h3>
-        <p className="mt-1 text-sm text-muted">This week&apos;s training plan is being prepared and is not visible to the Athlete yet.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">Draft weekly plan</h3>
+          <p><span className="text-5xl font-semibold tracking-tight tabular-nums">{sessionCount}</span><span className="ml-2 text-muted">{sessionCount === 1 ? "session" : "sessions"}</span></p>
+          <p className="text-xs text-muted">{sessionCount === 0 ? "Add at least one training session before publishing this week." : "Not visible to the athlete until you publish."}</p>
+        </div>
+        <form action={publishWeeklyTrainingPlan}>
+          <input name="programId" type="hidden" value={programId} />
+          <input name="weekId" type="hidden" value={week.id} />
+          <button className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-50`} disabled={sessionCount === 0} type="submit">
+            Publish Week
+          </button>
+        </form>
       </div>
 
-      {week.prescriptions.map((prescription) => (
-        <details className="rounded-xl border border-line bg-surface" key={prescription.id}>
-          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-ink">
-            Edit {prescription.scheduled_date} · {prescription.title}
-          </summary>
-          <div className="space-y-4 border-t border-line p-4">
-            <SessionForm prescription={prescription} programId={programId} week={week} />
-            <details className="rounded-2xl border border-danger-line bg-danger-soft p-4">
-              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-danger">Delete session</summary>
-              <p className="mt-2 text-sm text-danger">Delete this training session? This session and its workout details will be removed from the draft week.</p>
-              <form action={deleteWeeklyTrainingSession} className="mt-4">
-                <input name="programId" type="hidden" value={programId} />
-                <input name="prescriptionId" type="hidden" value={prescription.id} />
-                <button className="min-h-11 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90" type="submit">Confirm Delete</button>
-              </form>
-            </details>
-          </div>
-        </details>
-      ))}
+      {sessionCount > 0 ? (
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          {week.prescriptions.map((prescription) => (
+            <SessionRow key={prescription.id} prescription={prescription}>
+              <SessionForm prescription={prescription} programId={programId} week={week} />
+              <details className="border-t border-line pt-2">
+                <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-danger">Delete session</summary>
+                <p className="text-sm text-muted">This session and its workout details will be removed from the draft week.</p>
+                <form action={deleteWeeklyTrainingSession} className="mt-3">
+                  <input name="programId" type="hidden" value={programId} />
+                  <input name="prescriptionId" type="hidden" value={prescription.id} />
+                  <button className="min-h-11 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90" type="submit">Confirm Delete</button>
+                </form>
+              </details>
+            </SessionRow>
+          ))}
+        </div>
+      ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          aria-pressed={entryMode === "MANUAL"}
-          className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${entryMode === "MANUAL" ? "bg-accent text-on-accent" : "border border-accent bg-surface text-accent hover:bg-accent-soft"}`}
-          onClick={() => setEntryMode("MANUAL")}
-          type="button"
-        >
-          + Add Training Session
-        </button>
-        <button
-          aria-pressed={entryMode === "XLSX"}
-          className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${entryMode === "XLSX" ? "bg-accent text-on-accent" : "border border-accent bg-surface text-accent hover:bg-accent-soft"} disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-sunken disabled:text-muted`}
-          disabled={!canImport}
-          onClick={() => setEntryMode("XLSX")}
-          title={canImport ? undefined : "XLSX import is available only before sessions are added to this draft week."}
-          type="button"
-        >
-          Import from XLSX
-        </button>
-        <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-accent bg-surface px-4 py-2 text-sm font-semibold text-accent hover:bg-accent-soft"
-          href="/dashboard/training/template"
-        >
-          Download XLSX Template
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
+          <button aria-pressed={entryMode === "MANUAL"} className={tab(entryMode === "MANUAL")} onClick={() => setEntryMode("MANUAL")} type="button">Add session</button>
+          <button aria-pressed={entryMode === "XLSX"} className={tab(entryMode === "XLSX")} disabled={!canImport} onClick={() => setEntryMode("XLSX")} title={canImport ? undefined : "XLSX import is available only before sessions are added to this draft week."} type="button">Import XLSX</button>
+        </div>
+        <Link className={outlineButton} href="/dashboard/training/template">Download template</Link>
       </div>
 
       {entryMode === "MANUAL" ? (
-        <div className="rounded-2xl border border-line-strong bg-surface p-4">
+        <div className="rounded-2xl border border-line bg-surface p-4">
           <SessionForm programId={programId} week={week} />
         </div>
       ) : (
-        <form action={importDraftTrainingWeek} className="space-y-4 rounded-2xl border border-line-strong bg-accent-soft p-4">
+        <form action={importDraftTrainingWeek} className="space-y-4 rounded-2xl border border-line bg-surface p-4">
           <input name="programId" type="hidden" value={programId} />
           <input name="weekId" type="hidden" value={week.id} />
           <div>
@@ -354,19 +376,6 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
           </button>
         </form>
       )}
-
-      <div className="rounded-2xl border border-line bg-sunken p-4">
-        {week.prescriptions.length === 0 ? (
-          <p className="text-sm text-muted">Add at least one training session before publishing this week.</p>
-        ) : null}
-        <form action={publishWeeklyTrainingPlan} className={week.prescriptions.length === 0 ? "mt-3" : ""}>
-          <input name="programId" type="hidden" value={programId} />
-          <input name="weekId" type="hidden" value={week.id} />
-          <button className="min-h-11 w-full rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line sm:w-auto" disabled={week.prescriptions.length === 0} type="submit">
-            Publish Week
-          </button>
-        </form>
-      </div>
     </div>
   );
 }

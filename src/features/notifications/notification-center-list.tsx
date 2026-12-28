@@ -11,18 +11,27 @@ export function NotificationCenterList({
   busy: boolean;
   onOpen: (item: NotificationItem) => void;
 }) {
-  if (items.length === 0) return <p className="py-5 text-sm text-muted">No notifications yet.</p>;
-  return items.map((item) => (
-    <button
-      className={`mt-2 block min-h-11 w-full rounded-xl p-3 text-left text-sm hover:bg-sunken disabled:opacity-60 ${item.read_at ? "bg-surface" : "bg-accent-soft"}`}
-      disabled={busy}
-      key={item.id}
-      onClick={() => onOpen(item)}
-      type="button"
-    >
-      <span className="flex items-start justify-between gap-2"><strong className="font-semibold">{item.title}</strong>{!item.read_at ? <span className="text-xs font-semibold text-accent">Unread</span> : null}</span>
-      <span className="mt-1 block leading-5 text-ink">{item.body}</span>
-      <time className="mt-2 block text-xs text-muted" dateTime={item.created_at}>{formatNotificationTime(item.created_at)}</time>
-    </button>
-  ));
+  if (items.length === 0) return <p className="px-4 py-8 text-center font-serif text-lg text-muted">No notifications yet.</p>;
+  return (
+    <ul className="divide-y divide-line">
+      {items.map((item) => (
+        <li key={item.id}>
+          <button
+            className="flex w-full gap-3 px-4 py-3 text-left text-sm hover:bg-sunken disabled:opacity-60"
+            disabled={busy}
+            onClick={() => onOpen(item)}
+            type="button"
+          >
+            <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${item.read_at ? "bg-transparent" : "bg-accent"}`} />
+            <span className="min-w-0 flex-1">
+              <strong className={item.read_at ? "block font-medium" : "block font-semibold"}>{item.title}</strong>
+              {!item.read_at ? <span className="sr-only">Unread</span> : null}
+              <span className="mt-0.5 block leading-5 text-muted">{item.body}</span>
+              <time className="mt-1 block text-xs text-muted" dateTime={item.created_at}>{formatNotificationTime(item.created_at)}</time>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
