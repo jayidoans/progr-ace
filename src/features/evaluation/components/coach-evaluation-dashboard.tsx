@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { FinishProgramForm } from "@/src/features/coaching/components/finish-program-form";
+
 import { formatDistance } from "@/src/features/activities/format";
 import { Avatar, ComplianceBar, primaryButton } from "@/src/features/coaching/components/coach-ui";
 import type { CoachEvaluationDashboard } from "@/src/features/evaluation/queries";
@@ -30,6 +32,23 @@ export function CoachEvaluationDashboard({
           {data.athletes.length} {data.athletes.length === 1 ? "athlete" : "athletes"} · {data.programs.length} {data.programs.length === 1 ? "program" : "programs"}
         </p>
       </header>
+
+      {data.readyToFinish.length > 0 ? (
+        <section aria-labelledby="finish-heading" className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold" id="finish-heading">Race day has passed</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {data.readyToFinish.map((program) => (
+              <li className="flex flex-wrap items-start justify-between gap-3 py-3" key={program.goalId}>
+                <Link className="min-w-0" href={`/dashboard/training/${program.id}`}>
+                  <span className="block text-sm font-semibold">{program.athleteName}</span>
+                  <span className="block text-xs text-muted">{program.raceName} · {formatTrainingDate(program.raceDate)}</span>
+                </Link>
+                <FinishProgramForm athleteId={program.athleteId} goalId={program.goalId} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="review-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4">

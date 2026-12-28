@@ -5,15 +5,15 @@
 /* Design tokens (see DESIGN.md). Every colour in the app comes from here, so
  * light and dark differ only in this block. */
 :root {
-  --canvas: #f7f8f5;
+  --canvas: #ffffff;
   --surface: #ffffff;
-  --sunken: #f1f3ee;
-  --ink: #17201b;
-  --muted: #56615a;
-  --line: #dde2da;
-  --line-strong: #b9c2b8;
+  --sunken: #f5f5f5;
+  --ink: #141414;
+  --muted: #5f5f5f;
+  --line: #e6e6e6;
+  --line-strong: #c9c9c9;
   --accent: #047857;
-  --accent-soft: #e3f4ea;
+  --accent-soft: #ecf8f2;
   --on-accent: #ffffff;
   --warn: #a14a06;
   --warn-soft: #fdf3dc;

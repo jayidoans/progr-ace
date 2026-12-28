@@ -33,6 +33,10 @@ export function CoachTrainingView({
   visiblePrograms: Data["programs"];
 }) {
   const waiting = activeGoals.filter((goal) => !activeProgramByGoal.has(goal.id));
+  const isHistory = (program: Data["programs"][number]) =>
+    program.race_goal.status !== "ACTIVE" || program.status === "CANCELLED" || program.status === "ARCHIVED";
+  const current = visiblePrograms.filter((program) => !isHistory(program));
+  const history = visiblePrograms.filter(isHistory);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -74,30 +78,13 @@ export function CoachTrainingView({
           <h2 className="text-base font-semibold" id="programs-heading">My programs</h2>
           <Link className="text-sm font-semibold text-accent" href="/dashboard/race-goals">Race goals →</Link>
         </div>
-        {visiblePrograms.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">No programs yet.</p>
-        ) : (
-          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
-            {visiblePrograms.map((program) => {
-              const name = program.race_goal.athlete.full_name ?? "Athlete";
-              return (
-                <li key={program.id}>
-                  <Link className="flex items-center gap-3 p-4" href={`/dashboard/training/${program.id}`}>
-                    <Avatar name={name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{program.name}</span>
-                      <span className="block truncate text-xs text-muted">{name} · {program.race_goal.race.name}</span>
-                      <span className="block text-xs text-muted">{formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}</span>
-                    </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${program.status === "PUBLISHED" ? "bg-accent-soft text-accent" : program.status === "DRAFT" ? "bg-warn-soft text-warn" : "bg-sunken"}`}>
-                      {statusLabel[program.status] ?? program.status}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        {current.length === 0 ? <p className="mt-3 text-sm text-muted">No running programs.</p> : <ProgramList programs={current} />}
+        {history.length > 0 ? (
+          <details className="mt-4">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">History ({history.length})</summary>
+            <ProgramList programs={history} />
+          </details>
+        ) : null}
       </section>
 
       {canImport ? (
@@ -110,5 +97,31 @@ export function CoachTrainingView({
         </details>
       ) : null}
     </div>
+  );
+}
+
+function ProgramList({ programs }: { programs: Data["programs"] }) {
+  return (
+    <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+      {programs.map((program) => {
+        const name = program.race_goal.athlete.full_name ?? "Athlete";
+        const finished = program.race_goal.status === "COMPLETED";
+        return (
+          <li key={program.id}>
+            <Link className="flex items-center gap-3 p-4" href={`/dashboard/training/${program.id}`}>
+              <Avatar name={name} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{program.name}</span>
+                <span className="block truncate text-xs text-muted">{name} · {program.race_goal.race.name}</span>
+                <span className="block text-xs text-muted">{formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}</span>
+              </span>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${finished ? "bg-sunken" : program.status === "PUBLISHED" ? "bg-accent-soft text-accent" : program.status === "DRAFT" ? "bg-warn-soft text-warn" : "bg-sunken"}`}>
+                {finished ? "Finished" : statusLabel[program.status] ?? program.status}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

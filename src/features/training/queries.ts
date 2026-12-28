@@ -471,8 +471,16 @@ export const getTrainingProgram = cache(async (
       && program.status === "PUBLISHED",
     canRequestCancellation: athleteOwnsPublished && program.evaluation_mode === "COACH" && !uncoached,
     canCancelOwnPreset: athleteOwnsPublished && (program.evaluation_mode === "AUTOMATIC" || uncoached),
+    canFinishProgram:
+      program.status === "PUBLISHED"
+      && program.race_goal.status === "ACTIVE"
+      && program.race_goal.race.event_date <= today
+      && activeMode !== "ATHLETE"
+      && program.race_goal.athlete_id !== user.id
+      && (roles.includes("ADMIN") || (roles.includes("COACH") && program.created_by === user.id)),
     canPlan:
       program.status === "PUBLISHED"
+      && program.race_goal.status === "ACTIVE"
       && activeMode !== "ATHLETE"
       && (roles.includes("ADMIN") || (roles.includes("COACH") && program.created_by === user.id)),
     canReviewCurrentWeek:

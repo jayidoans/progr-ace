@@ -27,6 +27,7 @@ import {
   type PerformanceRoute,
   withPerformanceRequestContext,
 } from "@/src/features/performance/diagnostics";
+import { getStravaWeeklyProgress, type StravaWeeklyProgress } from "@/src/features/dashboard/queries";
 import { getServerPerformanceRequestContext, type ServerPerformanceRequestContext } from "@/src/features/performance/request-context";
 import type { Profile } from "@/src/features/profiles/queries";
 import type { RaceGoalWithRace } from "@/src/features/race-goals/queries";
@@ -119,6 +120,8 @@ export type AthleteEvaluationDashboard = {
   activeGoal: RaceGoalWithRace | null;
   daysUntilRace: number | null;
   currentProgram: EvaluationProgram | null;
+  /** Shown instead of plan progress when no program is running. */
+  stravaWeeks: StravaWeeklyProgress | null;
   currentWeek: EvaluationWeek | null;
   compliance: ComplianceCounts | null;
   weeklyDistance: ReturnType<typeof weeklyDistanceSummary> | null;
@@ -130,6 +133,10 @@ export type AthleteEvaluationDashboard = {
 export type CoachProgramOverview = {
   id: string;
   name: string;
+  goalId: string;
+  goalStatus: string;
+  raceDate: string;
+  createdBy: string;
   athleteId: string;
   athleteName: string;
   raceName: string;
@@ -170,6 +177,8 @@ export type CoachEvaluationDashboard = {
   athletes: CoachAthleteOverview[];
   needsReview: CoachReviewItem[];
   missed: CoachMissedItem[];
+  /** Race day has passed and this user may close the goal. */
+  readyToFinish: CoachProgramOverview[];
   today: string;
 };
 
@@ -392,6 +401,10 @@ function coachProgramOverview(
   return {
     id: program.id,
     name: program.name,
+    goalId: program.race_goal.id,
+    goalStatus: program.race_goal.status,
+    raceDate: program.race_goal.race.event_date,
+    createdBy: program.created_by,
     athleteId: program.race_goal.athlete_id,
     athleteName: program.race_goal.athlete.full_name ?? "Athlete",
     raceName: program.race_goal.race.name,
@@ -474,9 +487,10 @@ async function athleteDashboard(
   if (profileResult.error || goalResult.error) throw new Error("Unable to load athlete evaluation data.");
 
   const activeGoal = goalResult.data as RaceGoalWithRace | null;
+  const openPrograms = programs.filter((program) => program.race_goal.status === "ACTIVE");
   const currentProgram =
-    programs.find((program) => currentWeekFromPrescriptionDates(program, today)) ??
-    programs.find((program) => program.start_date <= today && program.end_date >= today) ??
+    openPrograms.find((program) => currentWeekFromPrescriptionDates(program, today)) ??
+    openPrograms.find((program) => program.start_date <= today && program.end_date >= today) ??
     null;
   const currentWeek = currentProgram ? currentWeekFromPrescriptionDates(currentProgram, today) : null;
   const weeklyPrescriptions = currentWeek?.prescriptions ?? [];
@@ -543,6 +557,7 @@ async function athleteDashboard(
     activeGoal,
     daysUntilRace: activeGoal ? daysUntilDate(activeGoal.race.event_date, today) : null,
     currentProgram,
+    stravaWeeks: currentProgram ? null : await getStravaWeeklyProgress(today),
     currentWeek,
     compliance,
     weeklyDistance,
@@ -570,7 +585,7 @@ async function coachDashboard(
     () => {
       const programOverviews = programs.map((program) => coachProgramOverview(program, today, claimStates));
       const athleteMap = new Map<string, CoachAthleteOverview>();
-      programOverviews.forEach((program) => {
+      programOverviews.filter((program) => program.goalStatus === "ACTIVE").forEach((program) => {
         const existing = athleteMap.get(program.athleteId) ?? {
           athleteId: program.athleteId,
           athleteName: program.athleteName,
@@ -590,7 +605,10 @@ async function coachDashboard(
   return {
     mode: "COACH",
     isAdmin,
-    programs: programOverviews,
+    programs: programOverviews.filter((program) => program.goalStatus === "ACTIVE"),
+    readyToFinish: [...new Map(programOverviews
+      .filter((program) => program.goalStatus === "ACTIVE" && program.raceDate <= today && (isAdmin || program.createdBy === userId))
+      .map((program) => [program.goalId, program])).values()],
     athletes: [...athleteMap.values()].sort((left, right) =>
       left.athleteName.localeCompare(right.athleteName),
     ),

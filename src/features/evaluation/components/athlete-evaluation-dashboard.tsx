@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { formatDistance } from "@/src/features/activities/format";
+import { WeeklyStravaProgress } from "@/src/features/dashboard/weekly-strava-stats";
 import { prescriptionComplianceState } from "@/src/features/evaluation/analytics";
 import { EvaluationStateBadge } from "@/src/features/evaluation/components/status-summary";
 import type { AthleteEvaluationDashboard } from "@/src/features/evaluation/queries";
@@ -40,6 +41,8 @@ export function AthleteEvaluationDashboard({
       <h1 className="text-2xl font-semibold tracking-tight">Hi, {firstName(data.profile?.full_name)}</h1>
       {surveyAvailable ? <Link className="block rounded-2xl bg-accent-soft px-5 py-4 text-sm font-semibold text-accent" href="/survey">Research survey is open. Share your ProgrACE experience →</Link> : null}
 
+      {data.stravaWeeks ? <WeeklyStravaProgress progress={data.stravaWeeks} /> : null}
+
       <section aria-labelledby="race-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
         {data.activeGoal ? (
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -70,6 +73,7 @@ export function AthleteEvaluationDashboard({
         )}
       </section>
 
+      {data.currentProgram ? (<>
       <section aria-label="This week at a glance" className="grid gap-4 sm:grid-cols-3">
         <InsightCard
           label="Distance this week"
@@ -139,6 +143,9 @@ export function AthleteEvaluationDashboard({
           </ul>
         )}
       </section>
+      </>) : (
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-accent" href="/dashboard/race-goals">Previous races and results →</Link>
+      )}
     </div>
   );
 }

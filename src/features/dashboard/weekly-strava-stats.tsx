@@ -1,80 +1,49 @@
-import { formatDistance } from "@/src/features/activities/format";
-import type { WeeklyStravaStats } from "@/src/features/dashboard/queries";
+import Link from "next/link";
+
+import type { StravaWeeklyProgress } from "@/src/features/dashboard/queries";
 import { formatTrainingDate } from "@/src/features/training/format";
 
-type WeeklyStravaStatsProps = {
-  stats: WeeklyStravaStats | null;
-};
+const km = (distanceM: number) => (distanceM / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 });
 
-export function WeeklyStravaStatsCard({ stats }: WeeklyStravaStatsProps) {
-  if (!stats) return null;
+function hours(durationSec: number) {
+  const minutes = Math.round(durationSec / 60);
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
+
+export function WeeklyStravaProgress({ progress }: { progress: StravaWeeklyProgress }) {
+  const current = progress.weeks[progress.weeks.length - 1];
+  const longest = Math.max(1, ...progress.weeks.map((week) => week.distanceM));
+  const hasRuns = progress.weeks.some((week) => week.runs > 0);
 
   return (
-    <section className="rounded-2xl bg-surface p-6 border border-line">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-warn">
-            This week · Strava
+    <section aria-labelledby="strava-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <h2 className="text-sm font-semibold" id="strava-heading">Running this week</h2>
+      {!progress.connected && !hasRuns ? (
+        <>
+          <p className="mt-2 font-serif text-2xl">Your weekly running shows up here.</p>
+          <p className="mt-2 text-sm text-muted">Connect Strava to bring your runs in.</p>
+          <Link className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent" href="/dashboard/integrations/strava">Open Strava settings →</Link>
+        </>
+      ) : (
+        <>
+          <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">{km(current.distanceM)}<span className="ml-2 text-2xl font-medium text-muted">km</span></p>
+          <p className="text-sm text-muted">{current.runs} {current.runs === 1 ? "run" : "runs"} · {hours(current.durationSec)}</p>
+          <ol aria-label="Running distance in the last weeks" className="mt-6 grid grid-cols-6 gap-2">
+            {progress.weeks.map((week) => (
+              <li className="text-center" key={week.startDate}>
+                <span className="flex h-24 items-end justify-center">
+                  <span aria-hidden="true" className={`w-full max-w-8 rounded-t-md ${week === current ? "bg-accent" : "bg-line-strong"}`} style={{ height: `${Math.max(2, (week.distanceM / longest) * 100)}%` }} />
+                </span>
+                <span className="mt-1 block text-xs font-semibold tabular-nums">{km(week.distanceM)}</span>
+                <span className="block text-[10px] text-muted">{formatTrainingDate(week.startDate).replace(/^\w+, /, "").replace(/ \d{4}$/, "")}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs text-muted">
+            From Strava{progress.lastSuccessfulSyncAt ? ` · last synced ${new Date(progress.lastSuccessfulSyncAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}` : ""} · <Link className="font-semibold text-accent" href="/dashboard/integrations/strava">Sync</Link>
           </p>
-          <h2 className="mt-2 text-xl font-semibold text-ink">Weekly activity stats</h2>
-          <p className="mt-1 text-sm text-muted">
-            {formatTrainingDate(stats.weekStartDate)} – {formatTrainingDate(stats.weekEndDate)}
-          </p>
-        </div>
-        <span className="rounded-full bg-warn-soft px-3 py-1 text-xs font-semibold text-warn">
-          SYNCED EVIDENCE
-        </span>
-      </div>
-
-      <dl className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl bg-warn-soft p-4">
-          <dt className="text-xs font-semibold text-muted">Total KM</dt>
-          <dd className="mt-2 text-2xl font-semibold text-ink">
-            {formatDistance(stats.runningDistanceM)}
-          </dd>
-          <dd className="mt-1 text-xs text-muted">Running evidence this week</dd>
-        </div>
-        <div className="rounded-2xl bg-sunken p-4">
-          <dt className="text-xs font-semibold text-muted">
-            Total activities
-          </dt>
-          <dd className="mt-2 text-2xl font-semibold text-ink">{stats.totalActivities}</dd>
-          <dd className="mt-1 text-xs text-muted">All synced Strava activities</dd>
-        </div>
-        <div className="rounded-2xl bg-sunken p-4">
-          <dt className="text-xs font-semibold text-muted">
-            KM completion
-          </dt>
-          {stats.completionPercent === null || stats.targetDistanceM === null ? (
-            <>
-              <dd className="mt-2 text-lg font-semibold text-ink">No distance target</dd>
-              <dd className="mt-1 text-xs text-muted">No measurable target this week</dd>
-            </>
-          ) : (
-            <>
-              <dd className="mt-2 text-2xl font-semibold text-ink">
-                {stats.completionPercent}%
-              </dd>
-              <dd className="mt-1 text-xs text-muted">
-                {formatDistance(stats.runningDistanceM)} of {formatDistance(stats.targetDistanceM)}
-              </dd>
-              <div
-                aria-label="Weekly distance completion"
-                aria-valuemax={100}
-                aria-valuemin={0}
-                aria-valuenow={Math.min(stats.completionPercent, 100)}
-                className="mt-3 h-2 overflow-hidden rounded-full bg-line"
-                role="progressbar"
-              >
-                <div
-                  className="h-full rounded-full bg-orange-500"
-                  style={{ width: `${Math.min(stats.completionPercent, 100)}%` }}
-                />
-              </div>
-            </>
-          )}
-        </div>
-      </dl>
+        </>
+      )}
     </section>
   );
 }

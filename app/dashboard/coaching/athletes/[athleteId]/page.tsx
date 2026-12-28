@@ -4,7 +4,7 @@ import { isDemoDeployment } from "@/src/features/demo/server";
 
 import { Avatar, ComplianceBar, outlineButton, primaryButton } from "@/src/features/coaching/components/coach-ui";
 import { getCoachAthletesProgress } from "@/src/features/evaluation/queries";
-import { completeCoachedRaceGoal } from "@/src/features/race-goals/actions";
+import { FinishProgramForm } from "@/src/features/coaching/components/finish-program-form";
 import { canOfferRaceGoalCompletion } from "@/src/features/race-goals/completion";
 import { formatDuration, formatRaceDate } from "@/src/features/race-goals/format";
 import { formatTrainingDate } from "@/src/features/training/format";
@@ -17,7 +17,7 @@ import { CoachProgramTrainingInsights } from "@/src/features/training-insights/c
 import { getProgramTrainingInsights } from "@/src/features/training-insights/queries";
 
 const messages: Record<string, string> = {
-  "goal-completed": "The race goal is completed. Training history remains available.",
+  "goal-completed": "Program finished. It is now in History.",
 };
 
 const errors: Record<string, string> = {
@@ -72,7 +72,8 @@ export default async function CoachAthleteDetailPage({
       {query.message && messages[query.message] ? <p className="rounded-2xl bg-accent-soft p-4 text-sm text-accent" role="status">{messages[query.message]}</p> : null}
       {query.error && errors[query.error] ? <p className="rounded-2xl bg-danger-soft p-4 text-sm text-danger" role="alert">{errors[query.error]}</p> : null}
 
-      {athlete.goals.map((goal) => {
+      {(() => {
+        const cards = athlete.goals.map((goal) => {
         const canComplete = !demoMode && canOfferRaceGoalCompletion(goal.status, goal.raceDate, data.today);
         return (
           <article className="rounded-2xl bg-surface p-5 border border-line sm:p-6" key={goal.goalId}>
@@ -87,19 +88,9 @@ export default async function CoachAthleteDetailPage({
                 {goal.completedAt ? <p className="mt-1 text-xs text-muted">Completed {new Date(goal.completedAt).toLocaleString("en-GB")}</p> : null}
               </div>
               {canComplete ? (
-                <details className="w-full rounded-2xl border border-line-strong p-4 text-sm sm:w-auto sm:max-w-sm">
-                  <summary className="cursor-pointer font-semibold text-accent">Mark as Completed</summary>
-                  <p className="mt-3 text-muted">
-                    This closes the athlete&apos;s active race goal. Training history, activities, claims, and validation results will remain available.
-                  </p>
-                  <form action={completeCoachedRaceGoal} className="mt-4 flex flex-wrap gap-3">
-                    <input name="athleteId" type="hidden" value={athlete.athleteId} />
-                    <input name="goalId" type="hidden" value={goal.goalId} />
-                    <button className="min-h-11 rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent hover:opacity-90" type="submit">Mark as Completed</button>
-                  </form>
-                </details>
+                <FinishProgramForm athleteId={athlete.athleteId} goalId={goal.goalId} />
               ) : goal.status === "ACTIVE" ? (
-                <p className="max-w-xs text-sm text-muted">Completion becomes available on race day.</p>
+                <p className="max-w-xs text-sm text-muted">You can finish this program from race day.</p>
               ) : null}
             </div>
 
@@ -164,7 +155,20 @@ export default async function CoachAthleteDetailPage({
 
           </article>
         );
-      })}
+        });
+        const openCount = athlete.goals.filter((goal) => goal.status === "ACTIVE").length;
+        return (
+          <>
+            {cards.slice(0, openCount)}
+            {openCount < cards.length ? (
+              <details open={openCount === 0 || undefined}>
+                <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">History ({cards.length - openCount})</summary>
+                <div className="mt-3 space-y-6">{cards.slice(openCount)}</div>
+              </details>
+            ) : null}
+          </>
+        );
+      })()}
     </div>
   );
 }

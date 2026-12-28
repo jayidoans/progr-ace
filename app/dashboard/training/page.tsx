@@ -89,7 +89,7 @@ export default async function TrainingPage({
   if (!data.isAuthor) {
     const today = presetData?.today ?? "";
     const own = data.programs
-      .filter((program) => program.status === "PUBLISHED" && program.race_goal.athlete.id === data.userId && program.end_date >= today)
+      .filter((program) => program.status === "PUBLISHED" && program.race_goal.athlete.id === data.userId && program.race_goal.status === "ACTIVE" && program.end_date >= today)
       .sort((a, b) => a.start_date.localeCompare(b.start_date));
     const current = own.find((program) => program.start_date <= today) ?? own[0] ?? null;
     const week = current ? await getAthleteWeek(current) : null;
@@ -108,7 +108,7 @@ export default async function TrainingPage({
         {presetData && !hasGoalProgram ? <TrainingPresetSection currentProgramId={null} data={presetData} readOnly={demoMode} /> : null}
         {others.length > 0 ? (
           <section aria-labelledby="programs-heading" className="pt-4">
-            <h2 className="text-base font-semibold" id="programs-heading">{current ? "Other programs" : "Your programs"}</h2>
+            <h2 className="text-base font-semibold" id="programs-heading">{current ? "Other programs" : "History"}</h2>
             <ul className="mt-2 divide-y divide-line border-y border-line">
               {others.map((program) => (
                 <li key={program.id}>
@@ -117,7 +117,7 @@ export default async function TrainingPage({
                       <span className="block truncate text-sm font-semibold">{program.name}</span>
                       <span className="block text-xs text-muted">{formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}</span>
                     </span>
-                    <span className="text-xs text-muted">{program.status === "CANCELLED" ? "Cancelled" : program.status === "ARCHIVED" ? "Archived" : program.status === "DRAFT" ? "Draft" : "Published"}</span>
+                    <span className="text-xs text-muted">{program.race_goal.status === "COMPLETED" ? "Finished" : program.status === "CANCELLED" ? "Cancelled" : program.status === "ARCHIVED" ? "Archived" : program.status === "DRAFT" ? "Draft" : "Published"}</span>
                   </Link>
                 </li>
               ))}

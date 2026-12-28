@@ -65,3 +65,38 @@ export function distanceCompletionPercent(actualDistanceM: number, targetDistanc
   if (targetDistanceM === null || targetDistanceM <= 0) return null;
   return Math.round((actualDistanceM / targetDistanceM) * 100);
 }
+
+export type RunningWeek = {
+  startDate: string;
+  endDate: string;
+  runs: number;
+  distanceM: number;
+  durationSec: number;
+};
+
+type TimedActivity = DistanceActivity & { duration_sec: number | null; started_at: string };
+
+/** Running totals per Monday-to-Sunday week in Jakarta time, oldest first. */
+export function weeklyRunningHistory(activities: TimedActivity[], today: string, weekCount: number): RunningWeek[] {
+  const current = currentTrainingWeek(new Date(`${today}T12:00:00.000Z`));
+  const weeks = Array.from({ length: weekCount }, (_, index) => {
+    const start = Date.parse(`${current.startDate}T00:00:00Z`) - (weekCount - 1 - index) * 7 * DAY_MS;
+    return {
+      startDate: new Date(start).toISOString().slice(0, 10),
+      endDate: new Date(start + 6 * DAY_MS).toISOString().slice(0, 10),
+      runs: 0,
+      distanceM: 0,
+      durationSec: 0,
+    };
+  });
+  for (const activity of activities) {
+    if (activity.sport_type !== "RUNNING") continue;
+    const date = new Date(Date.parse(activity.started_at) + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const week = weeks.find((item) => date >= item.startDate && date <= item.endDate);
+    if (!week) continue;
+    week.runs += 1;
+    week.distanceM += activity.distance_m ?? 0;
+    week.durationSec += activity.duration_sec ?? 0;
+  }
+  return weeks;
+}

@@ -2,13 +2,13 @@
  * print, whatever the app theme is. */
 .reportSheet {
   --surface: #ffffff;
-  --sunken: #f1f3ee;
-  --ink: #17201b;
-  --muted: #56615a;
-  --line: #dde2da;
-  --line-strong: #b9c2b8;
+  --sunken: #f5f5f5;
+  --ink: #141414;
+  --muted: #5f5f5f;
+  --line: #e6e6e6;
+  --line-strong: #c9c9c9;
   --accent: #047857;
-  --accent-soft: #e3f4ea;
+  --accent-soft: #ecf8f2;
   --warn: #a14a06;
   --warn-soft: #fdf3dc;
   --danger: #b4232a;
@@ -134,7 +134,7 @@
     margin: 14mm 14mm 19mm;
 
     @bottom-right {
-      color: #56615a;
+      color: #5f5f5f;
       content: "Page " counter(page);
       font-size: 7.5pt;
     }
@@ -170,9 +170,9 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    border-top: 1px solid #dde2da;
+    border-top: 1px solid #e6e6e6;
     padding-top: 2.5mm;
-    color: #56615a;
+    color: #5f5f5f;
     font-size: 7.5pt;
   }
 

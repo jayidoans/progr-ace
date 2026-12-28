@@ -82,6 +82,10 @@ Pakai dari `src/features/ui/kit.tsx`: `PageHeader`, `InsightCard` (satu angka, s
 - Daftar memakai baris dengan garis pemisah, bukan kisi kartu.
 - Teks panduan untuk onboarding, keadaan kosong, dan catatan manusia memakai `font-serif`. Bukan untuk label atau data.
 
+## Warna latar
+
+Latar terang memakai putih dan abu netral tanpa semburat hijau. Hijau hanya untuk aksi, status berhasil, dan progres.
+
 ## Belum diterapkan
 
 Halaman demo sengaja tidak diubah. Transisi modal dan toast belum ada; grafik minggu di halaman program Coach masih gaya batang lama.
