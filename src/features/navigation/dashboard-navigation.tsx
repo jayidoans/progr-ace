@@ -11,11 +11,11 @@ import {
   type DashboardNavigationAccess,
 } from "@/src/features/navigation/items";
 
-function navigationLinkClass(active: boolean, activeMode: DashboardNavigationAccess["activeMode"]) {
-  return `rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${
+function navigationLinkClass(active: boolean) {
+  return `rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
     active
-      ? activeMode === "ATHLETE" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-blue-700"
-      : activeMode === "ATHLETE" ? "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700" : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+      ? "bg-accent-soft text-accent"
+      : "text-ink hover:bg-accent-soft"
   }`;
 }
 
@@ -54,7 +54,7 @@ function GroupedNavigationLinks({
     return (
       <Link
         aria-current={active ? "page" : undefined}
-        className={`block w-full ${navigationLinkClass(active, access.activeMode)}`}
+        className={`block w-full ${navigationLinkClass(active)}`}
         href={item.href}
         key={item.href}
         onClick={onNavigate}
@@ -71,12 +71,12 @@ function GroupedNavigationLinks({
           (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
         );
         return (
-          <div className={mobile ? "border-t border-gray-100 pt-2" : "group relative"} key={group.label}>
+          <div className={mobile ? "border-t border-line pt-2" : "group relative"} key={group.label}>
             <button
               aria-expanded={openGroup === group.label}
               aria-haspopup="menu"
-              className={`flex min-h-11 ${mobile ? "w-full" : ""} cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 py-2.5 text-sm font-semibold ${
-                active ? (access.activeMode === "ATHLETE" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-blue-700") : (access.activeMode === "ATHLETE" ? "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700" : "text-gray-700 hover:bg-blue-50 hover:text-blue-700")
+              className={`flex min-h-11 ${mobile ? "w-full" : ""} cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold ${
+                active ? "bg-accent-soft text-accent" : "text-ink hover:bg-accent-soft"
               } [&::-webkit-details-marker]:hidden`}
               onClick={() => setOpenGroup((current) => (current === group.label ? null : group.label))}
               type="button"
@@ -89,7 +89,7 @@ function GroupedNavigationLinks({
                 className={
                   mobile
                     ? "mt-1 space-y-1 pl-2"
-                    : "absolute left-0 top-full z-30 mt-1 min-w-56 rounded-lg border border-gray-200 bg-white p-2 shadow-lg"
+                    : "absolute left-0 top-full z-30 mt-1 min-w-56 rounded-xl border border-line bg-surface p-2 shadow-lg"
                 }
                 role="menu"
               >
@@ -139,7 +139,7 @@ export function DashboardNavigation({
         <nav aria-label="Primary navigation" className="flex items-center gap-1">
           <Link
             aria-current={pathname === "/dashboard" ? "page" : undefined}
-            className={navigationLinkClass(pathname === "/dashboard", activeMode)}
+            className={navigationLinkClass(pathname === "/dashboard")}
             href="/dashboard"
           >
             Dashboard
@@ -147,16 +147,16 @@ export function DashboardNavigation({
           <GroupedNavigationLinks access={{ ...access, demoMode }} />
         </nav>
         {email && !demoMode ? (
-          <span className="hidden max-w-44 truncate text-sm text-gray-600 xl:inline">{email}</span>
+          <span className="hidden max-w-44 truncate text-sm text-muted xl:inline">{email}</span>
         ) : null}
-        <DeviceSignOutForm buttonClassName="min-h-11 rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold hover:bg-gray-50" pushEnabled={!demoMode} />
+        <DeviceSignOutForm buttonClassName="min-h-11 rounded-xl border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-sunken" pushEnabled={!demoMode} />
       </div>
 
       <button
         aria-controls="mobile-navigation"
         aria-expanded={open}
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-gray-300 text-2xl leading-none text-gray-800 hover:bg-gray-50 lg:hidden"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong text-2xl leading-none text-ink hover:bg-sunken lg:hidden"
         onClick={() => setOpen((current) => !current)}
         type="button"
       >
@@ -165,7 +165,7 @@ export function DashboardNavigation({
 
       {open ? (
         <div
-          className="absolute left-0 right-0 top-full z-20 border-t border-gray-200 bg-white shadow-lg lg:hidden"
+          className="absolute left-0 right-0 top-full z-20 border-t border-line bg-surface shadow-lg lg:hidden"
           id="mobile-navigation"
         >
           <nav
@@ -175,16 +175,16 @@ export function DashboardNavigation({
             <ModeSwitcher activeMode={activeMode} roles={roles} />
             <Link
               aria-current={pathname === "/dashboard" ? "page" : undefined}
-              className={navigationLinkClass(pathname === "/dashboard", activeMode)}
+              className={navigationLinkClass(pathname === "/dashboard")}
               href="/dashboard"
               onClick={() => setOpen(false)}
             >
               Dashboard
             </Link>
             <GroupedNavigationLinks access={{ ...access, demoMode }} mobile onNavigate={() => setOpen(false)} />
-            <div className="mt-2 border-t border-gray-200 pt-3">
-              {email && !demoMode ? <p className="mb-2 break-all px-3 text-xs text-gray-500">{email}</p> : null}
-              <DeviceSignOutForm buttonClassName="min-h-11 w-full rounded-md px-3 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-gray-50" pushEnabled={!demoMode} />
+            <div className="mt-2 border-t border-line pt-3">
+              {email && !demoMode ? <p className="mb-2 break-all px-3 text-xs text-muted">{email}</p> : null}
+              <DeviceSignOutForm buttonClassName="min-h-11 w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink hover:bg-sunken" pushEnabled={!demoMode} />
             </div>
           </nav>
         </div>

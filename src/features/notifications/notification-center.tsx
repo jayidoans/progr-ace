@@ -106,7 +106,7 @@ export function NotificationCenter({ initialUnreadCount }: { initialUnreadCount:
       <button
         aria-expanded={open}
         aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-line-strong text-ink hover:bg-sunken"
         onClick={openCenter}
         ref={triggerRef}
         type="button"
@@ -114,16 +114,16 @@ export function NotificationCenter({ initialUnreadCount }: { initialUnreadCount:
         <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        {badge ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-indigo-700 px-1 text-center text-[10px] font-bold leading-5 text-white">{badge}</span> : null}
+        {badge ? <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-5 text-on-accent">{badge}</span> : null}
       </button>
       {open ? (
-        <section aria-label="Notifications" className="absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,30rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-gray-200 bg-white p-3 text-gray-950 shadow-xl">
-          <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
-            <h2 className="font-bold">Notifications</h2>
-            {unreadCount > 0 ? <button className="min-h-9 text-xs font-semibold text-indigo-700 hover:underline disabled:opacity-50" disabled={busy} onClick={markAll} type="button">Mark all as read</button> : null}
+        <section aria-label="Notifications" className="absolute right-0 top-full z-40 mt-2 max-h-[min(70dvh,30rem)] w-[min(21rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-line bg-surface p-3 text-ink shadow-xl">
+          <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
+            <h2 className="font-semibold">Notifications</h2>
+            {unreadCount > 0 ? <button className="min-h-9 text-xs font-semibold text-accent hover:underline disabled:opacity-50" disabled={busy} onClick={markAll} type="button">Mark all as read</button> : null}
           </div>
-          {error ? <p className="mt-3 text-sm text-red-700" role="alert">Notifications could not be updated. Please try again.</p> : null}
-          {items === null && !error ? <p className="py-5 text-sm text-gray-600">Loading notifications…</p> : null}
+          {error ? <p className="mt-3 text-sm text-danger" role="alert">Notifications could not be updated. Please try again.</p> : null}
+          {items === null && !error ? <p className="py-5 text-sm text-muted">Loading notifications…</p> : null}
           {items ? <NotificationCenterList busy={busy} items={items} onOpen={(item) => void openItem(item)} /> : null}
         </section>
       ) : null}

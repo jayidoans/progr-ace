@@ -44,7 +44,7 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
       control={
         <input
           aria-label={`Select ${activity.name}`}
-          className="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 text-indigo-600"
+          className="mt-1 h-5 w-5 shrink-0 rounded-lg border-line-strong text-accent"
           checked={selectedActivityIds.has(activity.id)}
           onChange={(event) => toggleActivity(activity.id, event.target.checked)}
           type="checkbox"
@@ -57,17 +57,17 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
 
   return (
     <div className="w-full min-w-0 max-w-full space-y-6">
-      <section className="min-w-0 max-w-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-6">
-        <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">
+      <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
+        <p className="text-xs font-semibold text-accent">
           {prescription.training_menu}
         </p>
-        <h2 className="mt-2 text-xl font-bold">{prescription.title}</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="mt-2 text-xl font-semibold">{prescription.title}</h2>
+        <p className="mt-2 text-sm text-muted">
           Scheduled {formatTrainingDate(prescription.scheduled_date)}
         </p>
         <div className="mt-4 space-y-1">
           {prescription.components.map((component) => (
-            <p className="break-words text-sm text-gray-700" key={component.id}>
+            <p className="break-words text-sm text-ink" key={component.id}>
               {formatComponent(component)}
             </p>
           ))}
@@ -79,16 +79,16 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
         <input name="programId" type="hidden" value={programId} />
         {[...selectedActivityIds].map((activityId) => <input key={activityId} name="activityIds" type="hidden" value={activityId} />)}
 
-        <section className="min-w-0 max-w-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-6">
-          <h2 className="text-xl font-bold">Choose activities</h2>
-          <p className="mt-2 text-sm text-gray-600">
+        <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
+          <h2 className="text-xl font-semibold">Choose activities</h2>
+          <p className="mt-2 text-sm text-muted">
             Activities are organized by date to help you find your evidence. You decide which
             activity belongs to this workout.
           </p>
           {candidates.length === 0 ? (
-            <div className="mt-5 rounded-lg border border-dashed border-gray-300 p-5 text-sm text-gray-600">
+            <div className="mt-5 rounded-2xl border border-dashed border-line-strong p-5 text-sm text-muted">
               No available activities found. Activities already used in another training session are not shown.
-              <Link className="ml-1 font-semibold text-indigo-700" href="/dashboard/activities/new">
+              <Link className="ml-1 font-semibold text-accent" href="/dashboard/activities/new">
                 Add an activity
               </Link>
               .
@@ -98,12 +98,12 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
               {candidateGroups.near.length > 0 ? (
                 <section aria-labelledby="near-prescription-date">
                   <h3
-                    className="text-xs font-bold uppercase tracking-wider text-indigo-700"
+                    className="text-xs font-semibold text-accent"
                     id="near-prescription-date"
                   >
                     Near prescription date
                   </h3>
-                  <p className="mt-1 text-xs text-gray-500">Within three calendar days before or after.</p>
+                  <p className="mt-1 text-xs text-muted">Within three calendar days before or after.</p>
                   <div className="mt-3 space-y-3">{candidateGroups.near.map(renderCandidate)}</div>
                 </section>
               ) : null}
@@ -112,39 +112,39 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <h3
-                        className="text-xs font-bold uppercase tracking-wider text-gray-600"
+                        className="text-xs font-semibold text-muted"
                         id="other-available-activities"
                       >
                         Other available activities
                       </h3>
-                      <p className="mt-1 text-xs text-gray-500">Showing {visibleOtherCandidates.length} of {filteredOtherCandidates.length} activities.</p>
+                      <p className="mt-1 text-xs text-muted">Showing {visibleOtherCandidates.length} of {filteredOtherCandidates.length} activities.</p>
                     </div>
-                    <label className="text-sm font-semibold text-gray-700" htmlFor="other-activity-category">
+                    <label className="text-sm font-semibold text-ink" htmlFor="other-activity-category">
                       Activity category
-                      <select className="mt-1 min-h-11 rounded-md border border-gray-300 bg-white px-3 text-sm font-normal text-gray-950 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" id="other-activity-category" onChange={(event) => { setOtherSportType(event.target.value); setOtherVisibleCount(2); }} value={otherSportType}>
+                      <select className="mt-1 min-h-11 rounded-xl border border-line-strong bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft" id="other-activity-category" onChange={(event) => { setOtherSportType(event.target.value); setOtherVisibleCount(2); }} value={otherSportType}>
                         <option value="ALL">All categories</option>
                         {ACTIVITY_SPORT_TYPES.map((sportType) => <option key={sportType} value={sportType}>{formatSportType(sportType)}</option>)}
                       </select>
                     </label>
                   </div>
-                  {visibleOtherCandidates.length === 0 ? <p className="mt-3 rounded-lg bg-gray-50 p-4 text-sm text-gray-600">No activities match this category.</p> : <div className="mt-3 space-y-3">{visibleOtherCandidates.map(renderCandidate)}</div>}
-                  {otherVisibleCount < filteredOtherCandidates.length ? <button className="mt-4 min-h-11 w-full rounded-md border border-indigo-300 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 sm:w-auto" onClick={() => setOtherVisibleCount((count) => count + 2)} type="button">Load more activities</button> : null}
+                  {visibleOtherCandidates.length === 0 ? <p className="mt-3 rounded-2xl bg-sunken p-4 text-sm text-muted">No activities match this category.</p> : <div className="mt-3 space-y-3">{visibleOtherCandidates.map(renderCandidate)}</div>}
+                  {otherVisibleCount < filteredOtherCandidates.length ? <button className="mt-4 min-h-11 w-full rounded-xl border border-line-strong px-4 py-2 text-sm font-semibold text-accent hover:bg-accent-soft sm:w-auto" onClick={() => setOtherVisibleCount((count) => count + 2)} type="button">Load more activities</button> : null}
                 </section>
               ) : null}
             </div>
           )}
         </section>
 
-        <section className="min-w-0 max-w-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-6">
-          <label className="block text-sm font-bold text-gray-900" htmlFor="athleteNote">
-            Training note <span className="font-normal text-gray-500">(optional)</span>
+        <section className="min-w-0 max-w-full rounded-2xl bg-surface p-4 border border-line sm:p-6">
+          <label className="block text-sm font-semibold text-ink" htmlFor="athleteNote">
+            Training note <span className="font-normal text-muted">(optional)</span>
           </label>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-muted">
             Add any context about why these activities represent this workout. This is separate from each
             activity&apos;s own notes.
           </p>
           <textarea
-            className="mt-3 min-h-28 w-full max-w-full rounded-md border border-gray-300 px-3 py-2 text-base"
+            className="mt-3 min-h-28 w-full max-w-full rounded-xl border border-line-strong px-3 py-2 text-base"
             id="athleteNote"
             maxLength={4000}
             name="athleteNote"
@@ -153,13 +153,13 @@ export function ClaimBuilder({ candidates, prescription, programId }: ClaimBuild
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <button
-            className="min-h-11 w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 sm:w-auto"
+            className="min-h-11 w-full rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line sm:w-auto"
             disabled={selectedActivityIds.size === 0}
             type="submit"
           >
             Save and review
           </button>
-          <Link className="min-h-11 text-center text-sm font-semibold leading-[2.75rem] text-gray-600 hover:text-gray-900" href={`/dashboard/training/${programId}`}>
+          <Link className="min-h-11 text-center text-sm font-semibold leading-[2.75rem] text-muted hover:text-ink" href={`/dashboard/training/${programId}`}>
             Cancel
           </Link>
         </div>

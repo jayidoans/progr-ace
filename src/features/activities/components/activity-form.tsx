@@ -37,7 +37,7 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
   const action = activity ? updateActivity : createActivity;
 
   if (!isReady) {
-    return <p className="text-sm text-gray-500">Preparing the activity form…</p>;
+    return <p className="text-sm text-muted">Preparing the activity form…</p>;
   }
 
   return (
@@ -46,10 +46,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
       <input name="timezoneOffsetMinutes" type="hidden" value={timezoneOffset} />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Activity name
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.name ?? ""}
             maxLength={160}
             name="name"
@@ -57,10 +57,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             required
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Sport <FieldHelp label="Sport">Choose the activity type that best describes this session.</FieldHelp>
           <select
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.sport_type ?? "RUNNING"}
             name="sportType"
           >
@@ -71,10 +71,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             ))}
           </select>
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Started at
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             name="startedAt"
             onChange={(event) => {
               const value = event.target.value;
@@ -89,30 +89,30 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             value={startedAt}
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Distance (km)
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.distance_m === null ? "" : activity ? activity.distance_m / 1000 : ""}
             inputMode="decimal"
             name="distanceKm"
             placeholder="e.g. 7.39"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Duration (HH:MM:SS or MM:SS) <FieldHelp label="Duration">Enter the time spent on the activity, such as 56:42 or 1:05:30.</FieldHelp>
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity ? durationInput(activity.duration_sec) : ""}
             inputMode="numeric"
             name="duration"
             placeholder="e.g. 56:42"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Average heart rate (bpm)
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.average_hr_bpm ?? ""}
             inputMode="numeric"
             max={300}
@@ -121,10 +121,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             type="number"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Maximum heart rate (bpm)
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.max_hr_bpm ?? ""}
             inputMode="numeric"
             max={300}
@@ -133,10 +133,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             type="number"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           Elevation gain (m)
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.elevation_gain_m ?? ""}
             inputMode="numeric"
             min={0}
@@ -144,10 +144,10 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             type="number"
           />
         </label>
-        <label className="text-sm font-semibold text-gray-800">
+        <label className="text-sm font-semibold text-ink">
           RPE (1–10) <FieldHelp label="RPE">Rate how hard the session felt on a scale from 1 to 10.</FieldHelp>
           <input
-            className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
             defaultValue={activity?.rpe ?? ""}
             inputMode="numeric"
             max={10}
@@ -158,22 +158,22 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
         </label>
       </div>
 
-      <label className="block text-sm font-semibold text-gray-800">
+      <label className="block text-sm font-semibold text-ink">
         Private notes
         <textarea
-          className="mt-2 min-h-28 w-full rounded-md border border-gray-300 px-3 py-2 font-normal"
+          className="mt-2 min-h-28 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
           defaultValue={activity?.notes ?? ""}
           maxLength={4000}
           name="notes"
           placeholder="Add optional training notes..."
         />
-        <span className="mt-1 block text-xs font-normal text-gray-500">
+        <span className="mt-1 block text-xs font-normal text-muted">
           Notes are visible only to you in this milestone.
         </span>
       </label>
 
       <button
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+        className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
         type="submit"
       >
         {activity ? "Save changes" : "Save activity"}

@@ -6,5 +6,5 @@ import { getProgramRunningAnalytics } from "@/src/features/running-analytics/que
 export default async function TrainingProgressPage({ params }: { params: Promise<{ programId: string }> }) {
   const { programId } = await params;
   const data = await getProgramRunningAnalytics(programId);
-  return <div className="space-y-5"><Link className="text-sm font-semibold text-indigo-700" href={`/dashboard/training/${programId}`}>← Training Program</Link><RunningProgressView data={data} /></div>;
+  return <div className="space-y-5"><Link className="text-sm font-semibold text-accent" href={`/dashboard/training/${programId}`}>← Training Program</Link><RunningProgressView data={data} /></div>;
 }

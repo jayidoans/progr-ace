@@ -23,13 +23,13 @@ export default async function Home({
   const actions = getHomepageActions(Boolean(user));
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <header className="border-b border-white/10">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-line bg-surface">
         <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link aria-label="ProgrACE home" className="min-w-0" href="/">
             <Image
               alt="ProgrACE — Train Today. Go Further."
-              className="h-auto w-36 rounded bg-white p-1 sm:w-52"
+              className="h-auto w-36 rounded-lg bg-white p-1 sm:w-52"
               height={724}
               priority
               src="/prograce-logo.png"
@@ -39,7 +39,7 @@ export default async function Home({
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {user ? (
               <Link
-                className="inline-flex min-h-11 items-center rounded-md bg-emerald-400 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-300 sm:px-4"
+                className="inline-flex min-h-11 items-center rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-on-accent hover:opacity-90 sm:px-4"
                 href={actions.header.href}
               >
                 {actions.header.label}
@@ -47,13 +47,13 @@ export default async function Home({
             ) : (
               <>
                 <Link
-                  className="inline-flex min-h-11 items-center rounded-md px-2 py-2 text-sm font-semibold text-white hover:bg-white/10 sm:px-3"
+                  className="inline-flex min-h-11 items-center rounded-xl px-2 py-2 text-sm font-semibold text-ink hover:bg-sunken sm:px-3"
                   href="/login"
                 >
                   Sign in
                 </Link>
                 <Link
-                  className="inline-flex min-h-11 items-center rounded-md bg-emerald-400 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-300 sm:px-4"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-accent px-3 py-2 text-sm font-semibold text-on-accent hover:opacity-90 sm:px-4"
                   href="/register"
                 >
                   Get started
@@ -65,26 +65,25 @@ export default async function Home({
       </header>
 
       <main>
-        <section className="relative overflow-hidden border-b border-white/10">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(16,185,129,0.22),_transparent_42%),radial-gradient(circle_at_bottom_left,_rgba(79,70,229,0.28),_transparent_45%)]" />
-          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
-            <p className="text-sm font-bold uppercase tracking-[0.24em] text-emerald-300">ProgrACE</p>
-            <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight sm:text-6xl lg:text-7xl">
+        <section className="border-b border-line">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
+            <p className="text-sm font-semibold text-muted">ProgrACE</p>
+            <h1 className="mt-5 max-w-4xl text-2xl font-semibold sm:text-6xl lg:text-7xl tracking-tight">
               Train with purpose.
-              <span className="block text-emerald-300">Progress with evidence.</span>
+              <span className="block text-accent">Progress with evidence.</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300 sm:text-xl">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted sm:text-xl">
               Follow structured training, record your effort, and move consistently toward your race goal.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-md bg-emerald-400 px-6 py-3 font-bold text-slate-950 hover:bg-emerald-300"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-6 py-3 font-semibold text-on-accent hover:opacity-90"
                 href={actions.primary.href}
               >
                 {actions.primary.label}
               </Link>
               <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/30 px-6 py-3 font-bold text-white hover:bg-white/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line-strong px-6 py-3 font-semibold text-ink hover:bg-sunken"
                 href={actions.secondary.href}
               >
                 {actions.secondary.label}
@@ -93,47 +92,47 @@ export default async function Home({
           </div>
         </section>
 
-        <section className="bg-gray-50 text-gray-950">
+        <section>
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <div className="max-w-2xl">
-              <p className="text-sm font-bold uppercase tracking-wider text-indigo-600">Structured progress</p>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight">Available Training Programs</h2>
-              <p className="mt-3 text-gray-600">
+              <p className="text-sm font-semibold text-accent">Structured progress</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight">Available Training Programs</h2>
+              <p className="mt-3 text-muted">
                 Explore structured training programs built around your race goals.
               </p>
             </div>
 
             {!user ? (
-              <div className="mt-8 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:p-8">
-                <h3 className="text-lg font-bold">Sign in to view training programs</h3>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
+              <div className="mt-8 rounded-2xl bg-surface p-6 border border-line sm:p-8">
+                <h3 className="text-lg font-semibold">Sign in to view training programs</h3>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
                   Sign in to see the programs available for your training.
                 </p>
-                <Link className="mt-5 inline-flex min-h-11 items-center font-bold text-indigo-700" href="/login">
+                <Link className="mt-5 inline-flex min-h-11 items-center font-semibold text-accent" href="/login">
                   Sign in to ProgrACE →
                 </Link>
               </div>
             ) : programs.length === 0 ? (
-              <div className="mt-8 rounded-xl bg-white p-6 text-sm text-gray-600 shadow-sm ring-1 ring-gray-200">
+              <div className="mt-8 rounded-2xl bg-surface p-6 text-sm text-muted border border-line">
                 No training programs are available for your account yet.
               </div>
             ) : (
               <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {programs.map((program) => (
                   <article
-                    className="flex min-w-0 flex-col rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200"
+                    className="flex min-w-0 flex-col rounded-2xl bg-surface p-5 border border-line"
                     key={program.id}
                   >
-                    <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">Published program</p>
-                    <h3 className="mt-2 break-words text-xl font-bold">{program.name}</h3>
-                    <p className="mt-3 text-sm font-semibold text-gray-700">
+                    <p className="text-xs font-semibold text-accent">Published program</p>
+                    <h3 className="mt-2 break-words text-xl font-semibold">{program.name}</h3>
+                    <p className="mt-3 text-sm font-semibold text-ink">
                       {program.race_goal.race.name} · {formatDistance(program.race_goal.race.distance_m)}
                     </p>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-muted">
                       {formatTrainingDate(program.start_date)} – {formatTrainingDate(program.end_date)}
                     </p>
                     <Link
-                      className="mt-6 inline-flex min-h-11 items-center font-bold text-indigo-700"
+                      className="mt-6 inline-flex min-h-11 items-center font-semibold text-accent"
                       href={`/dashboard/training/${program.id}`}
                     >
                       View Program →
@@ -146,7 +145,7 @@ export default async function Home({
         </section>
       </main>
 
-      <footer className="border-t border-white/10 px-4 py-6 text-center text-sm text-slate-400">
+      <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
         © ProgrACE · Train today. Go further.
       </footer>
     </div>

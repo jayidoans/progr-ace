@@ -12,7 +12,7 @@ import type { Race, RaceGoalWithRace } from "@/src/features/race-goals/queries";
 import { TargetFinishFields } from "@/src/features/race-goals/components/target-finish-fields";
 
 const inputClassName =
-  "mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-950 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+  "mt-2 w-full rounded-xl border border-line-strong px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft";
 
 type RaceGoalFormProps = {
   activeGoal: RaceGoalWithRace | null;
@@ -23,16 +23,16 @@ type RaceGoalFormProps = {
 export function RaceGoalForm({ activeGoal, races, selectedRaceId }: RaceGoalFormProps) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <h2 className="text-xl font-bold text-gray-950">
+      <section className="rounded-2xl bg-surface p-6 border border-line">
+        <h2 className="text-xl font-semibold text-ink">
           {activeGoal ? "Replace target race" : "Set target race"}
         </h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-sm text-muted">
           Choose a race, with an optional target time, to guide your training toward race day.
         </p>
 
         <form action={setActiveRaceGoal} className="mt-6 space-y-5">
-          <label className="block text-sm font-medium text-gray-800">
+          <label className="block text-sm font-medium text-ink">
             Race
             <select
               className={inputClassName}
@@ -50,18 +50,18 @@ export function RaceGoalForm({ activeGoal, races, selectedRaceId }: RaceGoalForm
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-xs font-normal text-gray-500">Select the event this training plan will support.</span>
+            <span className="mt-1 block text-xs font-normal text-muted">Select the event this training plan will support.</span>
           </label>
 
           <TargetFinishFields />
 
-          <label className="block text-sm font-medium text-gray-800">
+          <label className="block text-sm font-medium text-ink">
             Notes (optional)
             <textarea className={inputClassName} maxLength={2000} name="notes" placeholder="Add optional context for your coach..." rows={4} />
           </label>
 
           <button
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line"
             disabled={races.length === 0}
             type="submit"
           >
@@ -70,17 +70,17 @@ export function RaceGoalForm({ activeGoal, races, selectedRaceId }: RaceGoalForm
         </form>
       </section>
 
-      <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <h2 className="text-xl font-bold text-gray-950">Update active goal</h2>
+      <section className="rounded-2xl bg-surface p-6 border border-line">
+        <h2 className="text-xl font-semibold text-ink">Update active goal</h2>
         {activeGoal ? (
           <>
-            <p className="mt-2 text-sm text-gray-600">
+            <p className="mt-2 text-sm text-muted">
               {activeGoal.race.name} · {formatDistanceKilometers(activeGoal.race.distance_m)}
             </p>
             <form action={updateActiveRaceGoal} className="mt-6 space-y-5">
               <input name="goalId" type="hidden" value={activeGoal.id} />
               <TargetFinishFields totalSeconds={activeGoal.target_finish_time_sec} />
-              <label className="block text-sm font-medium text-gray-800">
+              <label className="block text-sm font-medium text-ink">
                 Notes (optional)
                 <textarea
                   className={inputClassName}
@@ -92,31 +92,31 @@ export function RaceGoalForm({ activeGoal, races, selectedRaceId }: RaceGoalForm
                 />
               </label>
               <button
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
                 type="submit"
               >
                 Save planning details
               </button>
             </form>
 
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-gray-200 pt-6">
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-6">
               <form action={closeRaceGoal}>
                 <input name="goalId" type="hidden" value={activeGoal.id} />
                 <input name="status" type="hidden" value="CANCELLED" />
                 <button
-                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  className="rounded-xl border border-line-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-sunken"
                   type="submit"
                 >
                   Cancel goal
                 </button>
               </form>
             </div>
-            <p className="mt-4 text-sm text-gray-600">
+            <p className="mt-4 text-sm text-muted">
               After race day, your Coach can close this goal. For a self-serve plan you can close it yourself. Your training history will remain available.
             </p>
           </>
         ) : (
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-muted">
             There is no active goal to update. Select a race to begin.
           </p>
         )}

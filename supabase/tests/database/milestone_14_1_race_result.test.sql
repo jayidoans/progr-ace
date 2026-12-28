@@ -32,6 +32,16 @@ from (values
 join public.roles role on role.name = assignment.role_name
 on conflict do nothing;
 
+-- Fixture: these scenarios assume their athletes have chosen their coaches.
+insert into public.coach_athletes (coach_id, athlete_id)
+select coach.user_id, athlete.user_id
+from public.user_roles coach
+join public.roles coach_role on coach_role.id = coach.role_id and coach_role.name = 'COACH'
+join public.user_roles athlete on athlete.user_id <> coach.user_id
+join public.roles athlete_role on athlete_role.id = athlete.role_id and athlete_role.name = 'ATHLETE'
+on conflict do nothing;
+
+
 insert into public.races (id, name, event_date, distance_m) values
   ('d1410000-0000-4000-8000-000000000001', 'M14 Past Race', current_date - 1, 42195),
   ('d1410000-0000-4000-8000-000000000002', 'M14 Today Race', current_date, 10000),

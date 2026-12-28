@@ -47,6 +47,7 @@ begin
     'user_roles',
     'races',
     'athlete_race_goals',
+    'coach_athletes',
     'training_programs',
     'training_weeks',
     'training_prescriptions',

@@ -17,17 +17,17 @@ type ActiveRaceGoalCardProps = {
 export function ActiveRaceGoalCard({ goal, readOnly = false }: ActiveRaceGoalCardProps) {
   if (!goal) {
     return (
-      <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+      <section className="rounded-2xl bg-surface p-6 border border-line">
+        <p className="text-sm font-semibold text-accent">
           Active race goal
         </p>
-        <h2 className="mt-2 text-xl font-bold text-gray-950">No target race yet</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="mt-2 text-xl font-semibold text-ink">No target race yet</h2>
+        <p className="mt-2 text-sm text-muted">
           Choose the event you are preparing for with an optional target finish time.
         </p>
         {!readOnly ? (
           <Link
-            className="mt-5 inline-flex rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-5 inline-flex rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
             href="/dashboard/race-goals"
           >
             Set a race goal
@@ -38,51 +38,51 @@ export function ActiveRaceGoalCard({ goal, readOnly = false }: ActiveRaceGoalCar
   }
 
   return (
-    <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+    <section className="rounded-2xl bg-surface p-6 border border-line">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+          <p className="text-sm font-semibold text-accent">
             Target race
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-gray-950">{goal.race.name}</h2>
+          <h2 className="mt-2 text-2xl font-semibold text-ink">{goal.race.name}</h2>
           {goal.race.location ? (
-            <p className="mt-1 text-sm text-gray-600">{goal.race.location}</p>
+            <p className="mt-1 text-sm text-muted">{goal.race.location}</p>
           ) : null}
         </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
           ACTIVE
         </span>
       </div>
 
       <dl className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Distance</dt>
-          <dd className="mt-1 font-semibold text-gray-950">
+          <dt className="text-xs font-semibold text-muted">Distance</dt>
+          <dd className="mt-1 font-semibold text-ink">
             {formatDistanceName(goal.race.distance_m)}
           </dd>
-          <dd className="text-sm text-gray-600">{formatDistanceKilometers(goal.race.distance_m)}</dd>
+          <dd className="text-sm text-muted">{formatDistanceKilometers(goal.race.distance_m)}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Race date</dt>
-          <dd className="mt-1 font-semibold text-gray-950">{formatRaceDate(goal.race.event_date)}</dd>
+          <dt className="text-xs font-semibold text-muted">Race date</dt>
+          <dd className="mt-1 font-semibold text-ink">{formatRaceDate(goal.race.event_date)}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Target finish</dt>
-          <dd className="mt-1 font-semibold text-gray-950">
+          <dt className="text-xs font-semibold text-muted">Target finish</dt>
+          <dd className="mt-1 font-semibold text-ink">
             {goal.target_finish_time_sec ? formatDuration(goal.target_finish_time_sec) : "Not set"}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Target pace</dt>
-          <dd className="mt-1 font-semibold text-gray-950">
+          <dt className="text-xs font-semibold text-muted">Target pace</dt>
+          <dd className="mt-1 font-semibold text-ink">
             {goal.target_finish_time_sec ? formatPace(goal.race.distance_m, goal.target_finish_time_sec) : "Not set"}
           </dd>
-          <dd className="text-sm text-gray-600">Derived, not stored</dd>
+          <dd className="text-sm text-muted">Derived, not stored</dd>
         </div>
       </dl>
 
       <Link
-        className="mt-6 inline-flex text-sm font-semibold text-indigo-700 hover:text-indigo-500"
+        className="mt-6 inline-flex text-sm font-semibold text-accent hover:opacity-80"
         href="/dashboard/race-goals"
       >
         {readOnly ? "View race goal →" : "Manage race goal →"}

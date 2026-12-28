@@ -52,33 +52,32 @@ export default async function RaceGoalsPage({ searchParams }: RaceGoalsPageProps
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">Race goals</p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-950">What are you preparing for?</h1>
-        <p className="mt-3 max-w-2xl text-gray-600">
+        <h1 className="text-2xl font-semibold text-ink tracking-tight">What are you preparing for?</h1>
+        <p className="mt-3 max-w-2xl text-muted">
           Set the race you are training for and keep your preparation focused on the goal ahead.
         </p>
       </header>
 
       {message ? (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">
+        <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">
           {message}
         </p>
       ) : null}
       {error ? (
-        <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
           {error}
         </p>
       ) : null}
 
       <ActiveRaceGoalCard goal={data.activeGoal} readOnly={demoMode} />
       {!demoMode && data.hasOwnPreset && data.activeGoal && today >= data.activeGoal.race.event_date ? (
-        <form action={completeOwnPresetGoal} className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <form action={completeOwnPresetGoal} className="rounded-2xl bg-surface p-6 border border-line">
           <input name="goalId" type="hidden" value={data.activeGoal.id} />
-          <p className="text-sm text-gray-600">Race day has arrived. Completing the goal keeps your history and lets you set the next target.</p>
-          <button className="mt-4 min-h-11 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" type="submit">Mark as Completed</button>
+          <p className="text-sm text-muted">Race day has arrived. Completing the goal keeps your history and lets you set the next target.</p>
+          <button className="mt-4 min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">Mark as Completed</button>
         </form>
       ) : null}
-      {resultGoals.length > 0 ? <section className="space-y-5"><div><h2 className="text-xl font-bold text-gray-950">Race Day results</h2><p className="mt-1 text-sm text-gray-600">Record the factual outcome separately from your Race Goal and Training Progress.</p></div>{resultGoals.map((goal) => <RaceResultCard goalId={goal.id} key={goal.id} raceDate={goal.race.event_date} raceDistanceM={goal.race.distance_m} raceGoalStatus={goal.status} raceName={goal.race.name} targetFinishTimeSec={goal.target_finish_time_sec} result={resultByGoal.get(goal.id) ?? null} canRecord={!demoMode && goal.status !== "CANCELLED" && today >= goal.race.event_date} />)}</section> : null}
+      {resultGoals.length > 0 ? <section className="space-y-5"><div><h2 className="text-xl font-semibold text-ink">Race Day results</h2><p className="mt-1 text-sm text-muted">Record the factual outcome separately from your Race Goal and Training Progress.</p></div>{resultGoals.map((goal) => <RaceResultCard goalId={goal.id} key={goal.id} raceDate={goal.race.event_date} raceDistanceM={goal.race.distance_m} raceGoalStatus={goal.status} raceName={goal.race.name} targetFinishTimeSec={goal.target_finish_time_sec} result={resultByGoal.get(goal.id) ?? null} canRecord={!demoMode && goal.status !== "CANCELLED" && today >= goal.race.event_date} />)}</section> : null}
       {!demoMode ? <RaceGoalForm
         activeGoal={data.activeGoal}
         races={data.races}

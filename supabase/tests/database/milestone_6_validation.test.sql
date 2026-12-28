@@ -16,6 +16,11 @@ exception when others then
 end;
 $$;
 
+-- Athlete B has chosen Coach B.
+insert into public.coach_athletes (coach_id, athlete_id)
+values ('61000000-0000-4000-8000-000000000005', '61000000-0000-4000-8000-000000000004')
+on conflict do nothing;
+
 -- A second Coach-owned program proves that COACH is scoped by program.created_by.
 insert into public.athlete_race_goals (
   id, athlete_id, race_id, target_finish_time_sec, status

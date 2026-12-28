@@ -60,65 +60,65 @@ export function WeeklyTrainingCalendar({
 
   return (
     <section
-      className={`rounded-xl bg-white p-5 shadow-sm ring-1 ${
+      className={`rounded-2xl bg-surface p-5 border ${
         isCurrent
           ? activeMode === "ATHLETE"
-            ? "ring-emerald-300"
-            : "ring-blue-300"
-          : "ring-gray-200"
+            ? "border-accent"
+            : "border-accent"
+          : "border-line"
       }`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           {weekContextLabel ? (
-            <p className={`text-xs font-bold uppercase tracking-wide ${activeMode === "ATHLETE" ? "text-emerald-700" : "text-blue-700"}`}>
+            <p className={`text-xs font-semibold ${activeMode === "ATHLETE" ? "text-accent" : "text-ink"}`}>
               {weekContextLabel}
             </p>
           ) : null}
-          <h2 className="text-lg font-bold text-gray-950">
+          <h2 className="text-lg font-semibold text-ink">
             Week {week.week_number} · {formatTrainingWeekRange(week.start_date, week.end_date)}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {week.phase ? <p className="text-sm font-semibold text-indigo-700">{week.phase}</p> : null}
-          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+          {week.phase ? <p className="text-sm font-semibold text-accent">{week.phase}</p> : null}
+          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
             week.planning_status === "PUBLISHED"
-              ? "bg-emerald-50 text-emerald-700"
+              ? "bg-accent-soft text-accent"
               : week.planning_status === "DRAFT"
-                ? "bg-amber-50 text-amber-700"
-                : "bg-gray-100 text-gray-600"
+                ? "bg-warn-soft text-warn"
+                : "bg-sunken text-muted"
           }`}>{week.planning_status === "UNPLANNED" ? "Not planned" : week.planning_status === "DRAFT" ? "Draft" : "Published"}</span>
         </div>
       </div>
       {week.planning_status === "UNPLANNED" ? (
         canPlan ? <UnplannedWeekPlanner programId={programId} week={week} /> : (
-          <p className="mt-4 rounded-lg bg-gray-50 px-4 py-5 text-sm text-gray-600">
+          <p className="mt-4 rounded-xl bg-sunken px-4 py-5 text-sm text-muted">
             Training for this week has not been published yet.
           </p>
         )
       ) : <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
         {days.map((day) => (
-          <div className={`min-h-36 rounded-lg border p-3 ${day.isAfterCancellation ? "border-gray-100 bg-gray-50 text-gray-500" : "border-gray-200"}`} key={day.isoDate}>
+          <div className={`min-h-36 rounded-xl border p-3 ${day.isAfterCancellation ? "border-line bg-sunken text-muted" : "border-line"}`} key={day.isoDate}>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-wide text-gray-500">{day.label}</span>
-              <span className="text-xs text-gray-400">{day.day}</span>
+              <span className="text-xs font-semibold text-muted">{day.label}</span>
+              <span className="text-xs text-muted">{day.day}</span>
             </div>
             {day.prescriptions.length === 0 ? (
-              day.isAfterCancellation ? <p className="mt-5 text-sm font-medium text-gray-500">No active training after program ended</p> :
-              <p className="mt-5 text-sm font-medium text-gray-400">
+              day.isAfterCancellation ? <p className="mt-5 text-sm font-medium text-muted">No active training after program ended</p> :
+              <p className="mt-5 text-sm font-medium text-muted">
                 {week.planning_status === "PUBLISHED" ? "Rest day" : "No session yet"}
               </p>
             ) : (
               <div className="mt-3 space-y-3">
                 {day.prescriptions.map((prescription) => (
                   <div key={prescription.id}>
-                    {isAfterCancellationBoundary(prescription.scheduled_date, cancelledAt) ? <p className="text-xs font-semibold text-gray-500">Planned before cancellation</p> : null}
-                    <span className="rounded bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-700">
+                    {isAfterCancellationBoundary(prescription.scheduled_date, cancelledAt) ? <p className="text-xs font-semibold text-muted">Planned before cancellation</p> : null}
+                    <span className="rounded-lg bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">
                       {prescription.training_menu}
                     </span>
-                    <p className="mt-2 text-sm font-bold text-gray-950">{prescription.title}</p>
+                    <p className="mt-2 text-sm font-semibold text-ink">{prescription.title}</p>
                     {prescription.components.map((component) => (
-                      <p className="mt-1 text-xs leading-5 text-gray-600" key={component.id}>
+                      <p className="mt-1 text-xs leading-5 text-muted" key={component.id}>
                         {formatComponent(component)}
                       </p>
                     ))}
@@ -129,29 +129,29 @@ export function WeeklyTrainingCalendar({
                       );
                       const stateStyle =
                         compliance === "VERIFIED"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "bg-accent-soft text-accent"
                           : compliance === "PARTIAL" || compliance === "DRAFT"
-                            ? "bg-amber-50 text-amber-700"
+                            ? "bg-warn-soft text-warn"
                             : compliance === "REJECTED" || compliance === "MISSED"
-                              ? "bg-red-50 text-red-700"
-                              : "bg-blue-50 text-blue-700";
+                              ? "bg-danger-soft text-danger"
+                              : "bg-sunken text-ink";
 
                       return <Link
-                        className={`mt-3 inline-flex rounded-md px-2.5 py-1.5 text-xs font-bold ${stateStyle}`}
+                        className={`mt-3 inline-flex rounded-xl px-2.5 py-1.5 text-xs font-semibold ${stateStyle}`}
                         href={`/dashboard/claims/${prescription.claim.id}`}
                       >
                         {compliance === "DRAFT" ? "Continue draft" : validationLabel(compliance)}
                       </Link>;
                     })() : canClaim && week.planning_status === "PUBLISHED" && !isAfterCancellationBoundary(prescription.scheduled_date, cancelledAt) ? (() => {
                       const compliance = deriveComplianceState(prescription.scheduled_date, null);
-                      const stateStyle = compliance === "MISSED" ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700";
+                      const stateStyle = compliance === "MISSED" ? "bg-danger-soft text-danger" : "bg-sunken text-ink";
                       return (
                         <div className="mt-3">
-                          <span className={`inline-flex rounded-md px-2.5 py-1.5 text-xs font-bold ${stateStyle}`}>
+                          <span className={`inline-flex rounded-xl px-2.5 py-1.5 text-xs font-semibold ${stateStyle}`}>
                             {validationLabel(compliance)}
                           </span>
                           <Link
-                            className="mt-2 block text-xs font-bold text-indigo-700"
+                            className="mt-2 block text-xs font-semibold text-accent"
                             href={`/dashboard/training/prescriptions/${prescription.id}/claim`}
                           >
                             Claim activity
@@ -168,7 +168,7 @@ export function WeeklyTrainingCalendar({
                         (check) => check.result === "NOT_EVALUABLE",
                       )?.message;
                       return (
-                        <div className="mt-2 text-xs text-gray-600">
+                        <div className="mt-2 text-xs text-muted">
                           {completion !== null ? <p>Distance completion: {completion}%</p> : null}
                           {prescription.claim.validation.result === "NEEDS_REVIEW" && reason ? (
                             <p className="mt-1 line-clamp-3">{reason}</p>

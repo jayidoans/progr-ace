@@ -29,6 +29,7 @@ test("domain mutation action boundaries reject the demo before mutation work", (
   for (const path of [
     "src/features/activities/actions.ts",
     "src/features/claims/actions.ts",
+    "src/features/coaching-link/actions.ts",
     "src/features/notifications/actions.ts",
     "src/features/race-goals/actions.ts",
     "src/features/race-results/actions.ts",

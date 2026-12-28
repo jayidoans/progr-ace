@@ -438,6 +438,15 @@ export const getTrainingProgram = cache(async (
     });
   }
 
+  const athleteOwnsPublished = roles.includes("ATHLETE")
+    && program.race_goal.athlete_id === user.id && program.status === "PUBLISHED";
+  let uncoached = false;
+  if (athleteOwnsPublished && program.evaluation_mode === "COACH") {
+    const { data, error } = await supabase.rpc("own_program_is_uncoached", { p_program_id: program.id });
+    if (error) throw new Error("Unable to load the training program.");
+    uncoached = data;
+  }
+
   return {
     program,
     scheduleWeeks,
@@ -460,16 +469,8 @@ export const getTrainingProgram = cache(async (
     canManageCancellation:
       (roles.includes("ADMIN") || (roles.includes("COACH") && program.created_by === user.id))
       && program.status === "PUBLISHED",
-    canRequestCancellation:
-      roles.includes("ATHLETE")
-      && program.race_goal.athlete_id === user.id
-      && program.status === "PUBLISHED"
-      && program.evaluation_mode === "COACH",
-    canCancelOwnPreset:
-      roles.includes("ATHLETE")
-      && program.race_goal.athlete_id === user.id
-      && program.status === "PUBLISHED"
-      && program.evaluation_mode === "AUTOMATIC",
+    canRequestCancellation: athleteOwnsPublished && program.evaluation_mode === "COACH" && !uncoached,
+    canCancelOwnPreset: athleteOwnsPublished && (program.evaluation_mode === "AUTOMATIC" || uncoached),
     canPlan:
       program.status === "PUBLISHED"
       && activeMode !== "ATHLETE"

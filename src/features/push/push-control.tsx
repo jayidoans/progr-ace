@@ -109,17 +109,17 @@ export function PushNotificationControl() {
   };
 
   return (
-    <section className="mt-8 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-      <h2 className="text-xl font-bold text-gray-950">Push notifications</h2>
-      <p className="mt-2 text-sm text-gray-600">Optional alerts on this device. Your Notification Center remains available without them.</p>
-      {state === "loading" ? <p className="mt-4 text-sm text-gray-600">Checking this device…</p> : null}
-      {state === "unsupported" ? <p className="mt-4 text-sm text-gray-600">Push notifications are not available in this browser.</p> : null}
-      {state === "install-ios" ? <p className="mt-4 text-sm text-gray-600">On iPhone or iPad, add ProgrACE to your Home Screen, then open the installed app to enable push.</p> : null}
-      {state === "missing-worker" ? <p className="mt-4 text-sm text-gray-600">The ProgrACE app service is not ready. Reload while online and try again.</p> : null}
-      {state === "denied" ? <p className="mt-4 text-sm text-gray-600">Notifications are blocked in browser settings. Change that permission there if you want to enable push.</p> : null}
-      {state === "disabled" ? <button className="mt-5 min-h-11 rounded-md bg-indigo-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => void enable()} type="button">Enable Push Notifications</button> : null}
-      {state === "enabled" ? <button className="mt-5 min-h-11 rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-800 disabled:opacity-50" disabled={busy} onClick={() => void disable()} type="button">Disable Push Notifications</button> : null}
-      {message ? <p className="mt-3 text-sm text-gray-700" role="status">{message}</p> : null}
+    <section className="mt-8 rounded-2xl bg-surface p-6 border border-line">
+      <h2 className="text-xl font-semibold text-ink">Push notifications</h2>
+      <p className="mt-2 text-sm text-muted">Optional alerts on this device. Your Notification Center remains available without them.</p>
+      {state === "loading" ? <p className="mt-4 text-sm text-muted">Checking this device…</p> : null}
+      {state === "unsupported" ? <p className="mt-4 text-sm text-muted">Push notifications are not available in this browser.</p> : null}
+      {state === "install-ios" ? <p className="mt-4 text-sm text-muted">On iPhone or iPad, add ProgrACE to your Home Screen, then open the installed app to enable push.</p> : null}
+      {state === "missing-worker" ? <p className="mt-4 text-sm text-muted">The ProgrACE app service is not ready. Reload while online and try again.</p> : null}
+      {state === "denied" ? <p className="mt-4 text-sm text-muted">Notifications are blocked in browser settings. Change that permission there if you want to enable push.</p> : null}
+      {state === "disabled" ? <button className="mt-5 min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50" disabled={busy} onClick={() => void enable()} type="button">Enable Push Notifications</button> : null}
+      {state === "enabled" ? <button className="mt-5 min-h-11 rounded-xl border border-line-strong px-4 py-2 text-sm font-semibold text-ink disabled:opacity-50" disabled={busy} onClick={() => void disable()} type="button">Disable Push Notifications</button> : null}
+      {message ? <p className="mt-3 text-sm text-ink" role="status">{message}</p> : null}
     </section>
   );
 }

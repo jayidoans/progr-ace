@@ -7,17 +7,15 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 2rem;
-  border-bottom: 1px solid #dbe2ef;
+  border-bottom: 1px solid #dde2da;
   padding-bottom: 1.5rem;
 }
 
 .eyebrow {
   margin: 0;
-  color: #2563eb;
+  color: #047857;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .reportHeader h1,
@@ -110,15 +108,15 @@
   font-weight: 800;
 }
 
-.metricblue { background: #eaf2ff; }
+.metricblue { background: #e3f4ea; }
 .metricgreen { background: #e7f9f0; }
-.metricpurple { background: #eef0ff; }
+.metricpurple { background: #f1f3ee; }
 
 .fulfillmentChart {
   margin-top: 1.5rem;
-  border: 1px solid #dbe2ef;
+  border: 1px solid #dde2da;
   border-radius: 0.65rem;
-  background: #fbfdff;
+  background: #fbfcfa;
   padding: 1rem;
 }
 
@@ -134,7 +132,7 @@
 
 .chartLegend span { display: inline-flex; align-items: center; gap: 0.28rem; }
 .chartLegend i { width: 0.55rem; height: 0.55rem; border-radius: 0.12rem; }
-.targetLegend { background: #bfdbfe; }
+.targetLegend { background: #cbd3c9; }
 .reachedLegend { background: #a7f3d0; }
 .belowLegend { background: #fed7aa; }
 
@@ -145,7 +143,7 @@
   gap: 0.45rem;
   min-height: 10.5rem;
   margin-top: 1rem;
-  border-bottom: 1px solid #dbe2ef;
+  border-bottom: 1px solid #dde2da;
   padding: 0 0.35rem 0.45rem;
 }
 
@@ -155,7 +153,7 @@
 .chartWeek span:last-child { color: #64748b; }
 .barArea { display: flex; height: 7.5rem; align-items: end; justify-content: center; gap: 0.2rem; }
 .chartBar { width: 0.75rem; min-height: 0; border-radius: 0.2rem 0.2rem 0 0; }
-.targetBar { background: #bfdbfe; }
+.targetBar { background: #cbd3c9; }
 .reachedBar { background: #a7f3d0; }
 .belowBar { background: #fed7aa; }
 .noActual { color: #94a3b8; font-size: 1.15rem; line-height: 1; }
@@ -163,7 +161,7 @@
 
 .sectionDescription { margin: 0.4rem 0 0; color: #64748b; font-size: 0.875rem; }
 .weekList { display: grid; gap: 1rem; margin-top: 1rem; }
-.weekCard { border: 1px solid #dbe2ef; border-radius: 0.75rem; background: #fff; padding: 1rem; }
+.weekCard { border: 1px solid #dde2da; border-radius: 0.75rem; background: #fff; padding: 1rem; }
 .weekCardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .weekCard h3 { margin: 0; font-size: 1rem; }
 .weekCardHeader > div > p { margin: 0.3rem 0 0; color: #64748b; font-size: 0.78rem; }
@@ -177,19 +175,19 @@
 .dayCard { min-width: 0; min-height: 6.9rem; border: 1px solid #e2e8f0; border-radius: 0.48rem; background: #fff; padding: 0.5rem; }
 .dayHeading { display: flex; justify-content: space-between; color: #64748b; font-size: 0.62rem; font-weight: 800; }
 .dayHeading time { color: #94a3b8; font-weight: 500; }
-.menuBadge { display: inline-block; margin-top: 0.55rem; border-radius: 0.22rem; background: #eef2ff; color: #4338ca; padding: 0.14rem 0.32rem; font-size: 0.6rem; font-weight: 800; }
+.menuBadge { display: inline-block; margin-top: 0.55rem; border-radius: 0.22rem; background: #e3f4ea; color: #047857; padding: 0.14rem 0.32rem; font-size: 0.6rem; font-weight: 800; }
 .sessionTitle { margin: 0.35rem 0 0; color: #111827; font-size: 0.72rem; font-weight: 800; line-height: 1.25; }
 .sessionTarget { margin: 0.24rem 0 0; color: #64748b; font-size: 0.62rem; line-height: 1.25; }
 .outcomeBadge { display: inline-block; margin: 0.45rem 0 0; border-radius: 0.25rem; background: #f1f5f9; color: #475569; padding: 0.14rem 0.32rem; font-size: 0.58rem; font-weight: 800; }
 .outcomeVERIFIED { background: #dcfce7; color: #047857; }
 .outcomePARTIAL { background: #fef3c7; color: #b45309; }
-.outcomeNEEDSREVIEW { background: #dbeafe; color: #1d4ed8; }
+.outcomeNEEDSREVIEW { background: #f1f3ee; color: #17201b; }
 .outcomeREJECTED { background: #fee2e2; color: #b91c1c; }
 .outcomeMISSED { background: #e5e7eb; color: #4b5563; }
-.outcomeUPCOMING, .outcomeNOTCLAIMED, .outcomeDRAFT { background: #eef2ff; color: #4338ca; }
+.outcomeUPCOMING, .outcomeNOTCLAIMED, .outcomeDRAFT { background: #f1f3ee; color: #56615a; }
 .restDay { margin: 1.05rem 0 0; color: #94a3b8; font-size: 0.72rem; }
 
-.coachNote { margin-top: 0.75rem; border-radius: 0.48rem; background: #eef2ff; padding: 0.7rem; color: #312e81; font-size: 0.78rem; }
+.coachNote { margin-top: 0.75rem; border-radius: 0.48rem; background: #f1f3ee; padding: 0.7rem; color: #17201b; font-size: 0.78rem; }
 .coachNote > p:first-child { margin: 0; font-weight: 800; }
 .coachComment { margin: 0.35rem 0 0; color: #374151; white-space: pre-wrap; }
 .noComment { margin: 0.35rem 0 0; color: #64748b; }
@@ -245,7 +243,7 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    border-top: 1px solid #dbe2ef;
+    border-top: 1px solid #dde2da;
     padding-top: 2.5mm;
     color: #64748b;
     font-size: 7.5pt;

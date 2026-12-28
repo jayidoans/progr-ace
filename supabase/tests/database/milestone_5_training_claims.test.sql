@@ -27,6 +27,16 @@ select '71000000-0000-0000-0000-000000000003', id
 from public.roles where name = 'COACH'
 on conflict do nothing;
 
+-- Fixture: these scenarios assume their athletes have chosen their coaches.
+insert into public.coach_athletes (coach_id, athlete_id)
+select coach.user_id, athlete.user_id
+from public.user_roles coach
+join public.roles coach_role on coach_role.id = coach.role_id and coach_role.name = 'COACH'
+join public.user_roles athlete on athlete.user_id <> coach.user_id
+join public.roles athlete_role on athlete_role.id = athlete.role_id and athlete_role.name = 'ATHLETE'
+on conflict do nothing;
+
+
 insert into public.races (id, name, event_date, distance_m, location)
 values ('72000000-0000-0000-0000-000000000001', 'M5 Test Race', '2027-02-14', 21098, 'Jakarta');
 

@@ -58,7 +58,7 @@ export function DeviceSignOutForm({
       <input defaultValue="UNVERIFIED" name="pushState" ref={stateInput} type="hidden" />
       <input defaultValue="" name="pushEndpoint" ref={endpointInput} type="hidden" />
       <button className={buttonClassName} disabled={pending} type="submit">Sign out</button>
-      {deviceError || result.error ? <p className="mt-2 text-sm text-red-700" role="alert">{deviceError ?? result.error}</p> : null}
+      {deviceError || result.error ? <p className="mt-2 text-sm text-danger" role="alert">{deviceError ?? result.error}</p> : null}
     </form>
   );
 }

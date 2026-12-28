@@ -34,6 +34,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      coach_athletes: {
+        Row: { coach_id: string; athlete_id: string; created_at: string }
+        Insert: { coach_id: string; athlete_id: string; created_at?: string }
+        Update: { coach_id?: string; athlete_id?: string; created_at?: string }
+        Relationships: []
+      }
       activities: {
         Row: {
           athlete_id: string
@@ -1326,6 +1332,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_my_coach: { Args: { p_coach_id: string }; Returns: undefined }
+      list_coaches: { Args: never; Returns: { coach_id: string; full_name: string | null; is_mine: boolean }[] }
+      own_program_is_uncoached: { Args: { p_program_id: string }; Returns: boolean }
+      remove_my_coach: { Args: { p_coach_id: string }; Returns: undefined }
       apply_training_schedule_revision: { Args: { p_preview_id: string }; Returns: string }
       select_training_preset: { Args: { p_preset_code: string; p_race_goal_id: string; p_duration_weeks: number; p_run_days: number[]; p_long_run_day: number; p_weekly_distance_m: number; p_recent_long_run_m: number }; Returns: string }
       create_personal_race_goal: { Args: { p_distance_m: number; p_event_date: string; p_target_finish_time_sec?: number | null }; Returns: string }

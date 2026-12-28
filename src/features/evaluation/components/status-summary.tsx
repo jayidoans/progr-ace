@@ -11,23 +11,23 @@ const visibleStates = [
 ] as const;
 
 const tone: Record<(typeof visibleStates)[number], string> = {
-  VERIFIED: "bg-emerald-50 text-emerald-700",
-  PARTIAL: "bg-amber-50 text-amber-700",
-  NEEDS_REVIEW: "bg-blue-50 text-blue-700",
-  REJECTED: "bg-red-50 text-red-700",
-  MISSED: "bg-gray-100 text-gray-700",
-  UPCOMING: "bg-indigo-50 text-indigo-700",
+  VERIFIED: "bg-accent-soft text-accent",
+  PARTIAL: "bg-warn-soft text-warn",
+  NEEDS_REVIEW: "bg-sunken text-ink",
+  REJECTED: "bg-danger-soft text-danger",
+  MISSED: "bg-sunken text-ink",
+  UPCOMING: "bg-accent-soft text-accent",
 };
 
 export function StatusSummary({ counts }: { counts: ComplianceCounts }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {visibleStates.map((state) => (
-        <div className={`rounded-lg px-3 py-3 ${tone[state]}`} key={state}>
-          <dt className="text-[11px] font-bold uppercase tracking-wide">
+        <div className={`rounded-xl px-3 py-3 ${tone[state]}`} key={state}>
+          <dt className="text-[11px] font-semibold">
             {validationLabel(state)}
           </dt>
-          <dd className="mt-1 text-2xl font-bold">{counts[state]}</dd>
+          <dd className="mt-1 text-2xl font-semibold">{counts[state]}</dd>
         </div>
       ))}
     </dl>
@@ -37,16 +37,16 @@ export function StatusSummary({ counts }: { counts: ComplianceCounts }) {
 export function EvaluationStateBadge({ state }: { state: string }) {
   const classes =
     state === "VERIFIED"
-      ? "bg-emerald-50 text-emerald-700"
+      ? "bg-accent-soft text-accent"
       : state === "PARTIAL"
-        ? "bg-amber-50 text-amber-700"
+        ? "bg-warn-soft text-warn"
         : state === "REJECTED" || state === "MISSED"
-          ? "bg-red-50 text-red-700"
+          ? "bg-danger-soft text-danger"
           : state === "NEEDS_REVIEW"
-            ? "bg-blue-50 text-blue-700"
-            : "bg-gray-100 text-gray-700";
+            ? "bg-sunken text-ink"
+            : "bg-sunken text-ink";
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${classes}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${classes}`}>
       {validationLabel(state)}
     </span>
   );

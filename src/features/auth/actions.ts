@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getSiteUrl } from "@/src/lib/supabase/env";
 import { createClient } from "@/src/lib/supabase/server";
 import { ACTIVE_MODE_STORAGE_KEY } from "@/src/features/navigation/active-mode";
+import { safeNextPath } from "@/src/features/auth/safe-next-path";
 import { performDeviceScopedLogout } from "@/src/features/push/logout-operation";
 import { assertDemoFeatureAvailable, isDemoDeployment } from "@/src/features/demo/server";
 
@@ -41,19 +42,6 @@ function firstIssue(error: z.ZodError) {
 function authPath(path: "/login" | "/register", key: "error" | "message", value: string) {
   const params = new URLSearchParams({ [key]: value });
   return `${path}?${params.toString()}`;
-}
-
-function safeNextPath(value: FormDataEntryValue | null) {
-  if (
-    typeof value !== "string" ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.includes("\\")
-  ) {
-    return "/dashboard";
-  }
-
-  return value;
 }
 
 export async function signIn(formData: FormData) {

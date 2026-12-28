@@ -21,25 +21,25 @@ export function ThemeToggle({ initialTheme }: { initialTheme: AppTheme }) {
   return (
     <button
       aria-checked={isDark}
-      className="flex min-h-11 w-full items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-left hover:border-indigo-300"
+      className="flex min-h-11 w-full items-center justify-between gap-4 rounded-xl border border-line bg-sunken px-4 py-3 text-left hover:border-line-strong"
       onClick={toggleTheme}
       role="switch"
       type="button"
     >
       <span>
-        <span className="block font-semibold text-gray-950">Dark mode</span>
-        <span className="mt-1 block text-sm text-gray-600">
+        <span className="block font-semibold text-ink">Dark mode</span>
+        <span className="mt-1 block text-sm text-muted">
           Use a darker ProgrACE color palette across the application.
         </span>
       </span>
       <span
         aria-hidden="true"
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-          isDark ? "bg-indigo-600" : "bg-gray-300"
+          isDark ? "bg-accent" : "bg-line"
         }`}
       >
         <span
-          className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+          className={`absolute top-1 h-4 w-4 rounded-full bg-surface shadow transition-transform ${
             isDark ? "translate-x-6" : "translate-x-1"
           }`}
         />

@@ -65,6 +65,11 @@ from (
 ) as assignments(user_id, role_code)
 join public.roles on roles.name = assignments.role_code;
 
+-- Athlete A has chosen Coach A; Athlete B and Coach B are unconnected.
+insert into public.coach_athletes (coach_id, athlete_id)
+values ('61000000-0000-4000-8000-000000000002', '61000000-0000-4000-8000-000000000003')
+on conflict do nothing;
+
 -- Local acceptance fixtures for Claims, automatic validation, Coach review, and
 -- derived compliance. They are deterministic examples, not production data.
 insert into public.races (id, name, event_date, location, distance_m, created_by)

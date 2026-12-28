@@ -86,41 +86,38 @@ export default async function StravaIntegrationPage({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
-          Integrations
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-950">Strava</h1>
-        <p className="mt-3 text-gray-600">
+        <h1 className="text-2xl font-semibold text-ink tracking-tight">Strava</h1>
+        <p className="mt-3 text-muted">
           Bring your recent Strava activities into ProgrACE while keeping your training plan and review in one place.
         </p>
       </div>
 
       {message ? (
-        <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>
+        <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">{message}</p>
       ) : null}
       {error ? (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+        <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>
       ) : null}
       {syncCounts ? (
-        <dl className="grid grid-cols-2 gap-3 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900 sm:grid-cols-4">
-          <div><dt>Created</dt><dd className="font-bold">{syncCounts.created}</dd></div>
-          <div><dt>Updated</dt><dd className="font-bold">{syncCounts.updated}</dd></div>
-          <div><dt>Unchanged</dt><dd className="font-bold">{syncCounts.unchanged}</dd></div>
-          <div><dt>Skipped</dt><dd className="font-bold">{syncCounts.locked}</dd></div>
+        <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-accent-soft p-4 text-sm text-accent sm:grid-cols-4">
+          <div><dt>Created</dt><dd className="font-semibold">{syncCounts.created}</dd></div>
+          <div><dt>Updated</dt><dd className="font-semibold">{syncCounts.updated}</dd></div>
+          <div><dt>Unchanged</dt><dd className="font-semibold">{syncCounts.unchanged}</dd></div>
+          <div><dt>Skipped</dt><dd className="font-semibold">{syncCounts.locked}</dd></div>
         </dl>
       ) : null}
 
-      <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <p className="mb-4 text-sm text-gray-600">Permission: <span className="font-semibold">{allowed ? "Allowed" : "Not allowed"}</span></p>
-        {!allowed && !connection ? <p className="mb-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">Strava integration is not currently available for your account.</p> : null}
+      <section className="rounded-2xl bg-surface p-6 border border-line">
+        <p className="mb-4 text-sm text-muted">Permission: <span className="font-semibold">{allowed ? "Allowed" : "Not allowed"}</span></p>
+        {!allowed && !connection ? <p className="mb-4 rounded-xl bg-sunken p-3 text-sm text-ink">Strava integration is not currently available for your account.</p> : null}
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
           <div>
-            <p className="text-sm font-semibold text-gray-500">Connection status</p>
-            <h2 className="mt-1 text-xl font-bold text-gray-950">
+            <p className="text-sm font-semibold text-muted">Connection status</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">
               {connection ? (needsPermission ? "Permission required" : "Connected") : "Not connected"}
             </h2>
             {connection ? (
-              <div className="mt-3 space-y-1 text-sm text-gray-600">
+              <div className="mt-3 space-y-1 text-sm text-muted">
                 <p>Strava athlete: {connection.strava_display_name ?? connection.strava_athlete_id}</p>
                 <p>Connected: {new Date(connection.connected_at).toLocaleDateString("en-GB")}</p>
                 <p>Activity sync: {syncStatusLabel(connection.activity_sync_status)}</p>
@@ -132,7 +129,7 @@ export default async function StravaIntegrationPage({
                 </p>
               </div>
             ) : (
-              <p className="mt-3 max-w-xl text-sm text-gray-600">
+              <p className="mt-3 max-w-xl text-sm text-muted">
                 {allowed ? "Connect Strava to bring your recent activities into your training record. You can disconnect at any time." : "Ask an administrator if you need Strava access."}
               </p>
             )}
@@ -150,7 +147,7 @@ export default async function StravaIntegrationPage({
             {actions.canSync ? (
               <form action={syncStravaActivities}>
                 <button
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
                   type="submit"
                 >
                   Sync recent activities
@@ -160,7 +157,7 @@ export default async function StravaIntegrationPage({
             {connection ? (
               <form action={disconnectStrava}>
                 <button
-                  className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  className="rounded-xl border border-line-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-sunken"
                   type="submit"
                 >
                   Disconnect Strava
@@ -171,7 +168,7 @@ export default async function StravaIntegrationPage({
         </div>
       </section>
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted">
         Your Strava connection is kept secure and your credentials are never shown here.
       </p>
     </div>

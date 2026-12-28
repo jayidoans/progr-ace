@@ -219,6 +219,10 @@ async function main() {
       { user_id: coachId, role_id: roleId.get("COACH")! },
     ], "user_id,role_id");
 
+    await insertIgnore(supabase, "coach_athletes", [
+      { coach_id: coachId, athlete_id: athleteId },
+    ], "coach_id,athlete_id");
+
     const raceId = demoEntityId("race");
     const goalId = demoEntityId("goal");
     const programId = demoEntityId("program");

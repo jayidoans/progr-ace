@@ -96,10 +96,10 @@ export function BrowserInactivityGuard() {
   if (!warning) return null;
 
   return (
-    <aside aria-live="assertive" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-amber-200 bg-white p-4 shadow-xl ring-1 ring-black/5">
-      <p className="font-semibold text-gray-950">Your session will expire soon</p>
-      <p className="mt-1 text-sm text-gray-600">You will be signed out after one hour without activity.</p>
-      <button className="mt-3 min-h-11 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" onClick={continueSession} type="button">
+    <aside aria-live="assertive" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-2xl border border-warn-line bg-surface p-4 shadow-xl ring-1 ring-black/5">
+      <p className="font-semibold text-ink">Your session will expire soon</p>
+      <p className="mt-1 text-sm text-muted">You will be signed out after one hour without activity.</p>
+      <button className="mt-3 min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" onClick={continueSession} type="button">
         Continue session
       </button>
     </aside>

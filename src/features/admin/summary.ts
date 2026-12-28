@@ -18,5 +18,5 @@ export function summarizeAdminUsers(users: AdminDirectoryUser[]) {
 
 export function adminRoleBadgeClass(role: string, stravaConnected?: boolean) {
   if (role === "ATHLETE" && stravaConnected) return "bg-orange-100 text-orange-800";
-  return "bg-blue-50 text-blue-700";
+  return "bg-sunken text-ink";
 }

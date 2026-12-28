@@ -2,29 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens (see DESIGN.md). Every colour in the app comes from here, so
+ * light and dark differ only in this block. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f7f8f5;
+  --surface: #ffffff;
+  --sunken: #f1f3ee;
+  --ink: #17201b;
+  --muted: #56615a;
+  --line: #dde2da;
+  --line-strong: #b9c2b8;
+  --accent: #047857;
+  --accent-soft: #e3f4ea;
+  --on-accent: #ffffff;
+  --warn: #a14a06;
+  --warn-soft: #fdf3dc;
+  --warn-line: #efd28a;
+  --danger: #b4232a;
+  --danger-soft: #fdecec;
+  --danger-line: #f1b9bc;
+  --on-danger: #ffffff;
   color-scheme: light;
+}
+
+html.dark {
+  --canvas: #080d1b;
+  --surface: #111a31;
+  --sunken: #0d1529;
+  --ink: #eef3fb;
+  --muted: #a3b1c7;
+  --line: #2b3956;
+  --line-strong: #43557c;
+  --accent: #34d399;
+  --accent-soft: #0b3b33;
+  --on-accent: #052e22;
+  --warn: #fcd34d;
+  --warn-soft: #3d2b08;
+  --warn-line: #7a5b12;
+  --danger: #fca5a5;
+  --danger-soft: #46171d;
+  --danger-line: #8a3039;
+  --on-danger: #3b0a0e;
+  color-scheme: dark;
 }
 
 body {
   max-width: 100%;
   overflow-x: hidden;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
 }
 
 .loading-shimmer {
-  background: linear-gradient(90deg, #e5e7eb 25%, #f8fafc 50%, #e5e7eb 75%);
+  background: linear-gradient(90deg, var(--line) 25%, var(--sunken) 50%, var(--line) 75%);
   background-size: 200% 100%;
   animation: loading-shimmer 1.5s ease-in-out infinite;
-}
-
-html.dark .loading-shimmer {
-  background: linear-gradient(90deg, #263450 25%, #3a4a69 50%, #263450 75%);
-  background-size: 200% 100%;
 }
 
 @keyframes loading-shimmer {
@@ -48,17 +81,15 @@ html.pwa-standalone {
   }
 }
 
-/* Keep native form controls readable even when the browser or OS prefers a
- * dark color scheme. Individual forms can still refine these with utilities. */
+/* Native controls follow the app theme, not the operating system's. */
 input,
 textarea,
 select,
 option,
 optgroup {
   max-width: 100%;
-  color: #111827;
-  background-color: #ffffff;
-  color-scheme: light;
+  color: var(--ink);
+  background-color: var(--surface);
 }
 
 /* iOS zooms the whole viewport when a control below 16px receives focus.
@@ -72,60 +103,22 @@ optgroup {
   }
 }
 
-/* Native dialogs do not receive a Tailwind background utility by default.
- * Declare both palettes explicitly so Chrome cannot apply its OS-driven
- * dark dialog treatment while the user selected ProgrACE light mode. */
+/* Native dialogs have no Tailwind background by default. */
 dialog {
-  color: #111827;
-  background-color: #ffffff;
-  color-scheme: light;
+  color: var(--ink);
+  background-color: var(--surface);
 }
 
-/* Theme preference is intentionally presentation-only. These overrides keep
- * the existing Tailwind utility palette coherent without changing domain UI. */
-html.dark {
-  color-scheme: dark;
-  --background: #080d1b;
-  --foreground: #e7edf9;
-}
+.pa-press { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pa-press:active { transform: scale(0.97); }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 
-html.dark .bg-white { background-color: #111a31 !important; }
-html.dark .bg-gray-50 { background-color: #0d1529 !important; }
-html.dark .bg-gray-100 { background-color: #16213b !important; }
-html.dark .bg-gray-200 { background-color: #263450 !important; }
-html.dark .bg-gray-300 { background-color: #3a4a69 !important; }
-html.dark .bg-indigo-50 { background-color: #172554 !important; }
-html.dark .bg-blue-50 { background-color: #172554 !important; }
-html.dark .bg-emerald-50 { background-color: #063b35 !important; }
-html.dark .bg-amber-50 { background-color: #442b08 !important; }
-html.dark .bg-red-50 { background-color: #4a151d !important; }
-html.dark .border-gray-100 { border-color: #1e293b !important; }
-html.dark .border-gray-200,
-html.dark .border-gray-300 { border-color: #334155 !important; }
-html.dark .border-indigo-300 { border-color: #6366f1 !important; }
-html.dark .text-gray-950,
-html.dark .text-gray-900,
-html.dark .text-gray-800 { color: #f8fafc !important; }
-html.dark .text-gray-700 { color: #d5deed !important; }
-html.dark .text-gray-600 { color: #b9c6d9 !important; }
-html.dark .text-gray-500,
-html.dark .text-gray-400 { color: #93a4bc !important; }
-html.dark .text-indigo-800 { color: #c7d2fe !important; }
-html.dark .text-indigo-700,
-html.dark .text-blue-700 { color: #a5b4fc !important; }
-html.dark .text-emerald-700 { color: #6ee7b7 !important; }
-html.dark .text-amber-700 { color: #fcd34d !important; }
-html.dark .text-red-700 { color: #fca5a5 !important; }
-html.dark .ring-gray-200 { --tw-ring-color: #334155 !important; }
-html.dark .hover\:bg-gray-50:hover { background-color: #16213b !important; }
-html.dark .hover\:bg-indigo-50:hover,
-html.dark .hover\:bg-blue-50:hover { background-color: #1e2d65 !important; }
-html.dark input,
-html.dark textarea,
-html.dark select,
-html.dark option,
-html.dark optgroup { background-color: #0d1529; color: #e7edf9; }
-html.dark input,
-html.dark textarea,
-html.dark select { color-scheme: dark; }
-html.dark dialog { background-color: #111a31; color: #e7edf9; color-scheme: dark; }
+/* Every button answers a press, not only the ones marked pa-press. */
+button:not(:disabled) { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease-out; }
+button:not(:disabled):active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-press, button:not(:disabled) { transition: none; }
+  .pa-press:active, button:not(:disabled):active { transform: none; }
+}

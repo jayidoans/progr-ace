@@ -19,6 +19,16 @@ insert into public.user_roles (user_id, role_id)
 select '41000000-0000-0000-0000-000000000004', id from public.roles where name = 'ADMIN'
 on conflict do nothing;
 
+-- Fixture: these scenarios assume their athletes have chosen their coaches.
+insert into public.coach_athletes (coach_id, athlete_id)
+select coach.user_id, athlete.user_id
+from public.user_roles coach
+join public.roles coach_role on coach_role.id = coach.role_id and coach_role.name = 'COACH'
+join public.user_roles athlete on athlete.user_id <> coach.user_id
+join public.roles athlete_role on athlete_role.id = athlete.role_id and athlete_role.name = 'ATHLETE'
+on conflict do nothing;
+
+
 insert into public.races (id, name, event_date, distance_m, location)
 values ('42000000-0000-0000-0000-000000000001', 'M3 Marathon', '2026-11-01', 42195, 'Jakarta');
 insert into public.athlete_race_goals (id, athlete_id, race_id, target_finish_time_sec, status)

@@ -1,14 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { safeNextPath } from "@/src/features/auth/safe-next-path";
 import { createClient } from "@/src/lib/supabase/server";
-
-function safeNextPath(value: string | null) {
-  if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/dashboard";
-  }
-
-  return value;
-}
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);

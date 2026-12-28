@@ -34,10 +34,10 @@ function ConnectionStatus({ isOnline, restored }: { isOnline: boolean; restored:
   return (
     <div
       aria-live="polite"
-      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-lg border px-4 py-3 text-sm shadow-lg ${
+      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-xl border px-4 py-3 text-sm shadow-lg ${
         offline
-          ? "border-amber-300 bg-amber-50 text-amber-950"
-          : "border-emerald-300 bg-emerald-50 text-emerald-900"
+          ? "border-warn-line bg-warn-soft text-warn"
+          : "border-line-strong bg-accent-soft text-accent"
       }`}
       role="status"
     >
@@ -78,13 +78,13 @@ function UpdateNotice({
   if (!registration) return null;
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-white px-4 py-3 text-sm shadow-lg" role="status">
-      <p className="font-medium text-gray-900">An update to ProgrACE is available.</p>
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-xl border border-line-strong bg-surface px-4 py-3 text-sm shadow-lg" role="status">
+      <p className="font-medium text-ink">An update to ProgrACE is available.</p>
       <div className="flex items-center gap-2">
-        <button className="min-h-9 rounded-md px-3 text-sm font-semibold text-gray-700 hover:bg-gray-100" onClick={onDismiss} type="button">
+        <button className="min-h-9 rounded-xl px-3 text-sm font-semibold text-ink hover:bg-sunken" onClick={onDismiss} type="button">
           Later
         </button>
-        <button className="min-h-9 rounded-md bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:bg-gray-400" disabled={updating} onClick={update} type="button">
+        <button className="min-h-9 rounded-xl bg-accent px-3 text-sm font-semibold text-on-accent hover:opacity-90 disabled:bg-line" disabled={updating} onClick={update} type="button">
           {updating ? "Updating…" : "Update"}
         </button>
       </div>

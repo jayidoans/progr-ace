@@ -19,12 +19,12 @@ export default async function NewActivityPage({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <Link className="text-sm font-semibold text-indigo-700" href="/dashboard/activities">← Activities</Link>
-        <h1 className="mt-3 text-3xl font-bold">Add manual activity</h1>
-        <p className="mt-2 text-gray-600">Enter distance in kilometers and duration as hours, minutes, and seconds.</p>
+        <Link className="text-sm font-semibold text-accent" href="/dashboard/activities">← Activities</Link>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">Add manual activity</h1>
+        <p className="mt-2 text-muted">Enter distance in kilometers and duration as hours, minutes, and seconds.</p>
       </header>
-      {params.error ? <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errors[params.error] ?? "The activity could not be saved."}</p> : null}
-      <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200"><ActivityForm /></section>
+      {params.error ? <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{errors[params.error] ?? "The activity could not be saved."}</p> : null}
+      <section className="rounded-2xl bg-surface p-6 border border-line"><ActivityForm /></section>
 
     </div>
   );

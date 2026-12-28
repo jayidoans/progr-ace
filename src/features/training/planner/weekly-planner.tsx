@@ -19,7 +19,7 @@ import type { PrescriptionWithComponents, TrainingScheduleWeek } from "@/src/fea
 import { FieldHelp } from "@/src/features/ui/field-help";
 
 const input =
-  "mt-1.5 min-h-11 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-950 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "mt-1.5 min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft";
 
 type ComponentDraft = {
   componentType: string;
@@ -100,7 +100,7 @@ function SessionForm({
   };
 
   return (
-    <form action={action} className="space-y-5 rounded-lg border border-blue-100 bg-blue-50/40 p-4">
+    <form action={action} className="space-y-5 rounded-2xl border border-line-strong bg-accent-soft p-4">
       <input name="programId" type="hidden" value={programId} />
       {prescription ? (
         <input name="prescriptionId" type="hidden" value={prescription.id} />
@@ -110,21 +110,21 @@ function SessionForm({
       <input name="components" type="hidden" value={componentPayload(components)} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-medium text-gray-800">
+        <label className="text-sm font-medium text-ink">
           Date
           <input className={input} defaultValue={prescription?.scheduled_date ?? minimumDate} max={week.end_date} min={minimumDate} name="scheduledDate" required type="date" />
         </label>
-        <label className="text-sm font-medium text-gray-800">
+        <label className="text-sm font-medium text-ink">
           Training menu <FieldHelp label="Training menu">The main training category used to organize this session.</FieldHelp>
           <select className={input} defaultValue={prescription?.training_menu ?? "EASY"} name="trainingMenu" required>
             {TRAINING_MENUS.map((menu) => <option key={menu}>{menu}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium text-gray-800 sm:col-span-2">
+        <label className="text-sm font-medium text-ink sm:col-span-2">
           Title
           <input className={input} defaultValue={prescription?.title ?? ""} maxLength={160} name="title" placeholder="Easy Run" required />
         </label>
-        <label className="text-sm font-medium text-gray-800 sm:col-span-2">
+        <label className="text-sm font-medium text-ink sm:col-span-2">
           Description
           <textarea className={input} defaultValue={prescription?.description ?? ""} maxLength={2000} name="description" placeholder="Add optional coaching notes for this session..." rows={3} />
         </label>
@@ -132,21 +132,21 @@ function SessionForm({
 
       <div className="space-y-4">
         <div>
-          <h4 className="font-bold text-gray-950">Workout details</h4>
-          <p className="mt-1 text-sm text-gray-600">Add components in the order the athlete should complete them.</p>
+          <h4 className="font-semibold text-ink">Workout details</h4>
+          <p className="mt-1 text-sm text-muted">Add components in the order the athlete should complete them.</p>
         </div>
         {components.map((component, index) => (
-          <fieldset className="space-y-4 rounded-lg border border-gray-200 bg-white p-4" key={index}>
+          <fieldset className="space-y-4 rounded-2xl border border-line bg-surface p-4" key={index}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <legend className="font-semibold text-gray-950">Component {index + 1}</legend>
+              <legend className="font-semibold text-ink">Component {index + 1}</legend>
               {components.length > 1 ? (
-                <button className="min-h-11 rounded-md px-3 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => setComponents((current) => current.filter((_, itemIndex) => itemIndex !== index))} type="button">
+                <button className="min-h-11 rounded-xl px-3 text-sm font-semibold text-danger hover:bg-danger-soft" onClick={() => setComponents((current) => current.filter((_, itemIndex) => itemIndex !== index))} type="button">
                   Remove
                 </button>
               ) : null}
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="text-sm font-medium text-gray-800">
+              <label className="text-sm font-medium text-ink">
                 Workout type <FieldHelp label="Workout type">The type of effort or activity for this part of the session.</FieldHelp>
                 <select className={input} onChange={(event) => updateComponent(index, "componentType", event.target.value)} value={component.componentType}>
                   {WORKOUT_TYPES.map((type) => <option key={type}>{type}</option>)}
@@ -161,24 +161,24 @@ function SessionForm({
                 ["targetPaceMinSecPerKm", "Pace min (sec/km)", "The slower end of the pace range, entered as seconds per kilometre."],
                 ["targetPaceMaxSecPerKm", "Pace max (sec/km)", "The faster end of the pace range, entered as seconds per kilometre."],
               ] as const).map(([field, label, help]) => (
-                <label className="text-sm font-medium text-gray-800" key={field}>
+                <label className="text-sm font-medium text-ink" key={field}>
                   {label} {help ? <FieldHelp label={label}>{help}</FieldHelp> : null}
                   <input className={input} min={1} onChange={(event) => updateComponent(index, field, event.target.value)} placeholder="Optional" type="number" value={component[field]} />
                 </label>
               ))}
-              <label className="text-sm font-medium text-gray-800 sm:col-span-2 lg:col-span-3">
+              <label className="text-sm font-medium text-ink sm:col-span-2 lg:col-span-3">
                 Instruction
                 <textarea className={input} maxLength={2000} onChange={(event) => updateComponent(index, "instruction", event.target.value)} placeholder="Add optional instructions for the athlete..." rows={2} value={component.instruction} />
               </label>
             </div>
           </fieldset>
         ))}
-        <button className="min-h-11 w-full rounded-md border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 sm:w-auto" disabled={components.length >= 20} onClick={() => setComponents((current) => [...current, emptyComponent()])} type="button">
+        <button className="min-h-11 w-full rounded-xl border border-accent px-4 py-2 text-sm font-semibold text-accent hover:bg-accent-soft sm:w-auto" disabled={components.length >= 20} onClick={() => setComponents((current) => [...current, emptyComponent()])} type="button">
           + Add Component
         </button>
       </div>
 
-      <button className="min-h-11 w-full rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500 sm:w-auto" type="submit">
+      <button className="min-h-11 w-full rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent hover:opacity-90 sm:w-auto" type="submit">
         {prescription ? "Save Training Session" : "Add Training Session"}
       </button>
     </form>
@@ -192,29 +192,29 @@ export function PublishedWeekEditor({ programId, today, week }: { programId: str
   const lockedCount = week.prescriptions.length - editablePrescriptions.length;
 
   return (
-    <div className="mt-5 space-y-4 border-t border-gray-200 pt-5">
+    <div className="mt-5 space-y-4 border-t border-line pt-5">
       <div>
-        <h3 className="font-bold text-gray-950">Edit published schedule</h3>
-        <p className="mt-1 text-sm text-gray-600">
+        <h3 className="font-semibold text-ink">Edit published schedule</h3>
+        <p className="mt-1 text-sm text-muted">
           Add or update sessions from today onward for this Athlete&apos;s selected program. Past or claimed sessions remain locked.
         </p>
-        {lockedCount > 0 ? <p className="mt-1 text-xs text-gray-500">{lockedCount} session{lockedCount === 1 ? " is" : "s are"} locked.</p> : null}
+        {lockedCount > 0 ? <p className="mt-1 text-xs text-muted">{lockedCount} session{lockedCount === 1 ? " is" : "s are"} locked.</p> : null}
       </div>
 
       {editablePrescriptions.map((prescription) => (
-        <details className="rounded-lg border border-gray-200 bg-white" key={prescription.id}>
-          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-gray-950">
+        <details className="rounded-xl border border-line bg-surface" key={prescription.id}>
+          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-ink">
             Edit {prescription.scheduled_date} · {prescription.title}
           </summary>
-          <div className="border-t border-gray-200 p-4">
+          <div className="border-t border-line p-4">
             <SessionForm published prescription={prescription} programId={programId} today={today} week={week} />
           </div>
         </details>
       ))}
 
-      <details className="rounded-lg border border-blue-200 bg-white">
-        <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-blue-700">+ Add Training Session</summary>
-        <div className="border-t border-blue-100 p-4">
+      <details className="rounded-xl border border-line-strong bg-surface">
+        <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-accent">+ Add Training Session</summary>
+        <div className="border-t border-line-strong p-4">
           <SessionForm published programId={programId} today={today} week={week} />
         </div>
       </details>
@@ -224,12 +224,12 @@ export function PublishedWeekEditor({ programId, today, week }: { programId: str
 
 export function UnplannedWeekPlanner({ programId, week }: { programId: string; week: TrainingScheduleWeek }) {
   return (
-    <div className="mt-4 rounded-lg bg-gray-50 px-4 py-5">
-      <p className="text-sm text-gray-600">No training sessions have been planned for this week yet.</p>
+    <div className="mt-4 rounded-xl bg-sunken px-4 py-5">
+      <p className="text-sm text-muted">No training sessions have been planned for this week yet.</p>
       <form action={startWeeklyTrainingPlan} className="mt-4">
         <input name="programId" type="hidden" value={programId} />
         <input name="weekDate" type="hidden" value={week.start_date} />
-        <button className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500" type="submit">
+        <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">
           Plan This Week
         </button>
       </form>
@@ -239,13 +239,13 @@ export function UnplannedWeekPlanner({ programId, week }: { programId: string; w
 
 export function AddAnotherWeekPlanner({ programId, week }: { programId: string; week: TrainingScheduleWeek }) {
   return (
-    <div className="mt-5 border-t border-gray-200 pt-5">
-      <p className="text-sm text-gray-600">Continue planning with Week {week.week_number}.</p>
+    <div className="mt-5 border-t border-line pt-5">
+      <p className="text-sm text-muted">Continue planning with Week {week.week_number}.</p>
       <form action={startWeeklyTrainingPlan} className="mt-3">
         <input name="programId" type="hidden" value={programId} />
         <input name="weekDate" type="hidden" value={week.start_date} />
         <input name="showNextWeek" type="hidden" value="true" />
-        <button className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500" type="submit">
+        <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">
           Add Another Week
         </button>
       </form>
@@ -255,12 +255,12 @@ export function AddAnotherWeekPlanner({ programId, week }: { programId: string; 
 
 export function ExtendProgramPlanner({ programId }: { programId: string }) {
   return (
-    <details className="mt-5 border-t border-gray-200 pt-5">
-      <summary className="min-h-11 cursor-pointer py-2 font-semibold text-blue-700">Add Another Week</summary>
-      <p className="mt-2 text-sm text-gray-600">This extends the program through Race Day and creates the next week as a draft. Published training already in the schedule will not change.</p>
+    <details className="mt-5 border-t border-line pt-5">
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold text-accent">Add Another Week</summary>
+      <p className="mt-2 text-sm text-muted">This extends the program through Race Day and creates the next week as a draft. Published training already in the schedule will not change.</p>
       <form action={extendTrainingProgramAndStartNextWeek} className="mt-4">
         <input name="programId" type="hidden" value={programId} />
-        <button className="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500" type="submit">Extend to Race Day and Add Week</button>
+        <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">Extend to Race Day and Add Week</button>
       </form>
     </details>
   );
@@ -271,26 +271,26 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
   const canImport = week.prescriptions.length === 0;
 
   return (
-    <div className="mt-5 space-y-5 border-t border-gray-200 pt-5">
+    <div className="mt-5 space-y-5 border-t border-line pt-5">
       <div>
-        <h3 className="font-bold text-gray-950">Draft weekly plan</h3>
-        <p className="mt-1 text-sm text-gray-600">This week&apos;s training plan is being prepared and is not visible to the Athlete yet.</p>
+        <h3 className="font-semibold text-ink">Draft weekly plan</h3>
+        <p className="mt-1 text-sm text-muted">This week&apos;s training plan is being prepared and is not visible to the Athlete yet.</p>
       </div>
 
       {week.prescriptions.map((prescription) => (
-        <details className="rounded-lg border border-gray-200 bg-white" key={prescription.id}>
-          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-gray-950">
+        <details className="rounded-xl border border-line bg-surface" key={prescription.id}>
+          <summary className="min-h-11 cursor-pointer px-4 py-3 font-semibold text-ink">
             Edit {prescription.scheduled_date} · {prescription.title}
           </summary>
-          <div className="space-y-4 border-t border-gray-200 p-4">
+          <div className="space-y-4 border-t border-line p-4">
             <SessionForm prescription={prescription} programId={programId} week={week} />
-            <details className="rounded-lg border border-red-200 bg-red-50 p-4">
-              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-red-700">Delete session</summary>
-              <p className="mt-2 text-sm text-red-700">Delete this training session? This session and its workout details will be removed from the draft week.</p>
+            <details className="rounded-2xl border border-danger-line bg-danger-soft p-4">
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-danger">Delete session</summary>
+              <p className="mt-2 text-sm text-danger">Delete this training session? This session and its workout details will be removed from the draft week.</p>
               <form action={deleteWeeklyTrainingSession} className="mt-4">
                 <input name="programId" type="hidden" value={programId} />
                 <input name="prescriptionId" type="hidden" value={prescription.id} />
-                <button className="min-h-11 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500" type="submit">Confirm Delete</button>
+                <button className="min-h-11 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-on-danger hover:opacity-90" type="submit">Confirm Delete</button>
               </form>
             </details>
           </div>
@@ -300,7 +300,7 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
       <div className="flex flex-col gap-3 sm:flex-row">
         <button
           aria-pressed={entryMode === "MANUAL"}
-          className={`min-h-11 rounded-md px-4 py-2 text-sm font-semibold ${entryMode === "MANUAL" ? "bg-blue-600 text-white" : "border border-blue-600 bg-white text-blue-700 hover:bg-blue-50"}`}
+          className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${entryMode === "MANUAL" ? "bg-accent text-on-accent" : "border border-accent bg-surface text-accent hover:bg-accent-soft"}`}
           onClick={() => setEntryMode("MANUAL")}
           type="button"
         >
@@ -308,7 +308,7 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
         </button>
         <button
           aria-pressed={entryMode === "XLSX"}
-          className={`min-h-11 rounded-md px-4 py-2 text-sm font-semibold ${entryMode === "XLSX" ? "bg-emerald-600 text-white" : "border border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50"} disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-500`}
+          className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${entryMode === "XLSX" ? "bg-accent text-on-accent" : "border border-accent bg-surface text-accent hover:bg-accent-soft"} disabled:cursor-not-allowed disabled:border-line-strong disabled:bg-sunken disabled:text-muted`}
           disabled={!canImport}
           onClick={() => setEntryMode("XLSX")}
           title={canImport ? undefined : "XLSX import is available only before sessions are added to this draft week."}
@@ -317,7 +317,7 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
           Import from XLSX
         </button>
         <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-accent bg-surface px-4 py-2 text-sm font-semibold text-accent hover:bg-accent-soft"
           href="/dashboard/training/template"
         >
           Download XLSX Template
@@ -325,20 +325,20 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
       </div>
 
       {entryMode === "MANUAL" ? (
-        <div className="rounded-lg border border-blue-200 bg-white p-4">
+        <div className="rounded-2xl border border-line-strong bg-surface p-4">
           <SessionForm programId={programId} week={week} />
         </div>
       ) : (
-        <form action={importDraftTrainingWeek} className="space-y-4 rounded-lg border border-emerald-200 bg-emerald-50/40 p-4">
+        <form action={importDraftTrainingWeek} className="space-y-4 rounded-2xl border border-line-strong bg-accent-soft p-4">
           <input name="programId" type="hidden" value={programId} />
           <input name="weekId" type="hidden" value={week.id} />
           <div>
-            <h4 className="font-bold text-gray-950">Import Week {week.week_number}</h4>
-            <p className="mt-1 text-sm text-gray-600">
+            <h4 className="font-semibold text-ink">Import Week {week.week_number}</h4>
+            <p className="mt-1 text-sm text-muted">
               Use one ProgrACE XLSX week for {week.start_date} through {week.end_date}. Import is available only while this draft week is empty.
             </p>
           </div>
-          <label className="block text-sm font-medium text-gray-800">
+          <label className="block text-sm font-medium text-ink">
             ProgrACE Excel file
             <input
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -347,22 +347,22 @@ export function DraftWeekPlanner({ programId, week }: { programId: string; week:
               required
               type="file"
             />
-            <span className="mt-1 block text-xs text-gray-500">Excel (.xlsx) only, up to 1 MB. The workbook must contain exactly this week.</span>
+            <span className="mt-1 block text-xs text-muted">Excel (.xlsx) only, up to 1 MB. The workbook must contain exactly this week.</span>
           </label>
-          <button className="min-h-11 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500" type="submit">
+          <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">
             Import This Week
           </button>
         </form>
       )}
 
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+      <div className="rounded-2xl border border-line bg-sunken p-4">
         {week.prescriptions.length === 0 ? (
-          <p className="text-sm text-gray-600">Add at least one training session before publishing this week.</p>
+          <p className="text-sm text-muted">Add at least one training session before publishing this week.</p>
         ) : null}
         <form action={publishWeeklyTrainingPlan} className={week.prescriptions.length === 0 ? "mt-3" : ""}>
           <input name="programId" type="hidden" value={programId} />
           <input name="weekId" type="hidden" value={week.id} />
-          <button className="min-h-11 w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-gray-300 sm:w-auto" disabled={week.prescriptions.length === 0} type="submit">
+          <button className="min-h-11 w-full rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:bg-line sm:w-auto" disabled={week.prescriptions.length === 0} type="submit">
             Publish Week
           </button>
         </form>

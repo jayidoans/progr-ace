@@ -49,15 +49,14 @@ export default async function ActivitiesPage({
     <div className="space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">Evidence</p>
-          <h1 className="mt-2 text-3xl font-bold">Activities</h1>
-          <p className="mt-3 max-w-2xl text-gray-600">
+          <h1 className="text-2xl font-semibold tracking-tight">Activities</h1>
+          <p className="mt-3 max-w-2xl text-muted">
             Review your recorded activities, add training details, and use them as evidence for scheduled workouts.
           </p>
         </div>
         {demoMode ? <DemoStravaSyncButton /> : <div className="w-full space-y-2 sm:w-52">
           <Link
-            className="block w-full rounded-md bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-indigo-700"
+            className="block w-full rounded-xl bg-accent px-4 py-2 text-center text-sm font-semibold text-on-accent hover:opacity-90"
             href="/dashboard/activities/new"
           >
             Add manual activity
@@ -66,7 +65,7 @@ export default async function ActivitiesPage({
             <form action={syncStravaActivities}>
               <input name="returnTo" type="hidden" value="activities" />
               <button
-                className="w-full rounded-md bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-200"
+                className="w-full rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-warn"
                 disabled={!canSync}
                 type="submit"
               >
@@ -75,14 +74,14 @@ export default async function ActivitiesPage({
             </form>
           ) : stravaAllowed ? (
             <Link
-              className="block w-full rounded-md bg-gray-200 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-300"
+              className="block w-full rounded-xl bg-line px-4 py-2 text-center text-sm font-semibold text-ink hover:bg-line"
               href="/dashboard/integrations/strava"
             >
               {stravaConnection ? "Reconnect Strava" : "Connect Strava"}
             </Link>
-          ) : <p className="w-full rounded-md bg-gray-100 px-3 py-2 text-center text-xs text-gray-600">Strava is not available for this account.</p>}
+          ) : <p className="w-full rounded-xl bg-sunken px-3 py-2 text-center text-xs text-muted">Strava is not available for this account.</p>}
           {stravaConnection ? (
-            <div className="w-full rounded-md bg-white px-3 py-2 text-xs leading-5 text-gray-600 ring-1 ring-gray-200">
+            <div className="w-full rounded-xl bg-surface px-3 py-2 text-xs leading-5 text-muted border border-line">
               <p>
                 Last sync:{" "}
                 {stravaConnection.last_sync_attempt_at
@@ -92,15 +91,15 @@ export default async function ActivitiesPage({
               <p>Available this hour: {availableSyncs} of 2</p>
             </div>
           ) : stravaAllowed ? (
-            <p className="w-full text-center text-xs leading-5 text-gray-500">
+            <p className="w-full text-center text-xs leading-5 text-muted">
               Connect Strava to sync recent activities.
             </p>
           ) : null}
         </div>}
       </header>
 
-      {params.message ? <p className="rounded-md bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{messages[params.message] ?? "Activity saved."}</p> : null}
-      {params.error ? <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errors[params.error] ?? "The activity request failed."}</p> : null}
+      {params.message ? <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent" role="status">{messages[params.message] ?? "Activity saved."}</p> : null}
+      {params.error ? <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{errors[params.error] ?? "The activity request failed."}</p> : null}
 
       <ActivityHistory activities={activities} today={getApplicationToday()} />
     </div>

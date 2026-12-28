@@ -77,7 +77,7 @@ Migrasi:
 2. `20261227110000_personal_race_and_optional_target.sql`
 3. `20261227120000_training_preset_templates.sql`
 
-- `races.is_personal`: race pribadi hanya terbaca oleh pemilik, Coach, dan Admin.
+- `races.is_personal`: race pribadi hanya terbaca oleh pemilik, Coach yang dipilihnya, dan Admin ([akses Coach](coach-athlete-access.md)).
 - Claim dan aktivitas preset tidak lagi terbaca Coach.
 - `half_marathon_preset_requests` diganti nama menjadi `training_preset_selections`; hanya pemilik dan Admin yang membaca.
 - `evaluation_mode`, `is_personal`, dan tabel template tidak bisa ditulis langsung oleh pengguna.

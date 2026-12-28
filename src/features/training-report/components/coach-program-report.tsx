@@ -19,7 +19,7 @@ function formatPercent(value: number | null) {
 
 function OutcomeSummary({ outcomes }: { outcomes: CoachProgramReport["weeks"][number]["outcomes"] }) {
   const entries = Object.entries(outcomes).filter(([, value]) => value > 0);
-  return entries.length === 0 ? <span className="text-gray-500">No sessions</span> : <span>{entries.map(([status, value]) => `${status.replaceAll("_", " ")}: ${value}`).join(" · ")}</span>;
+  return entries.length === 0 ? <span className="text-muted">No sessions</span> : <span>{entries.map(([status, value]) => `${status.replaceAll("_", " ")}: ${value}`).join(" · ")}</span>;
 }
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -133,7 +133,7 @@ export function CoachProgramReportView({
   return (
     <main className="mx-auto max-w-5xl space-y-6 pb-10">
       <div className={`flex flex-wrap items-center justify-between gap-3 ${styles.screenOnly}`}>
-        <Link className="text-sm font-semibold text-indigo-700" href={`/dashboard/coaching/athletes/${context.athleteId}`}>← Athlete evaluation</Link>
+        <Link className="text-sm font-semibold text-accent" href={`/dashboard/coaching/athletes/${context.athleteId}`}>← Athlete evaluation</Link>
         <PrintProgramReportButton athleteName={context.athleteName} programName={context.programName} />
       </div>
 
@@ -197,15 +197,15 @@ export function CoachProgramReportView({
           </div>
         </section>
 
-        <section className={`mt-8 border-t border-gray-200 pt-6 ${styles.keepTogether}`}>
-          <h2 className="text-lg font-bold text-gray-950">Race result</h2>
+        <section className={`mt-8 border-t border-line pt-6 ${styles.keepTogether}`}>
+          <h2 className="text-lg font-semibold text-ink">Race result</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-4">
             <Metric accent="blue" label="Race day" value={formatRaceDate(context.raceDate)} />
             <Metric accent="green" label="Initial target" value={context.targetFinishTimeSec ? formatDuration(context.targetFinishTimeSec) : "Not set"} />
             <Metric accent="purple" label="Actual" value={raceResult?.status === "FINISHED" && raceResult.finishTimeSec !== null ? formatDuration(raceResult.finishTimeSec) : "—"} />
             <Metric accent="blue" label="Outcome" value={raceResult ? raceResultStatusLabel(raceResult.status) : "Not recorded"} />
           </dl>
-          {raceResult ? <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm"><p className="font-semibold text-gray-950">{formatDifferenceText(targetDifferenceSec(raceResult, context.targetFinishTimeSec))}</p>{raceResult.notes ? <p className="mt-2 whitespace-pre-wrap text-gray-700">{raceResult.notes}</p> : null}</div> : null}
+          {raceResult ? <div className="mt-4 rounded-xl bg-sunken p-3 text-sm"><p className="font-semibold text-ink">{formatDifferenceText(targetDifferenceSec(raceResult, context.targetFinishTimeSec))}</p>{raceResult.notes ? <p className="mt-2 whitespace-pre-wrap text-ink">{raceResult.notes}</p> : null}</div> : null}
         </section>
       </section>
       <footer className={styles.printFooter} aria-hidden="true">

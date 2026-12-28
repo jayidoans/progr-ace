@@ -14,7 +14,7 @@ const items = [
 export function AthleteMobileNavigation() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Athlete mobile navigation" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-around rounded-[1.8rem] border border-white/80 bg-white/95 px-1.5 py-1.5 shadow-[0_10px_35px_rgba(15,23,42,0.2)] backdrop-blur md:hidden">
+    <nav aria-label="Athlete mobile navigation" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-around rounded-2xl border border-line bg-surface px-1.5 py-1.5 shadow-lg md:hidden">
       {items.map(({ href, label, icon: Icon }) => {
         const active = href === "/dashboard"
           ? pathname === href
@@ -23,8 +23,8 @@ export function AthleteMobileNavigation() {
           <Link
             aria-current={active ? "page" : undefined}
             aria-label={label}
-            className={`flex min-h-12 min-w-12 flex-col items-center justify-center rounded-2xl px-2 text-[10px] font-bold transition-colors ${
-              active ? "bg-emerald-400 text-emerald-950" : "text-gray-500 hover:bg-emerald-50 hover:text-emerald-800"
+            className={`flex min-h-12 min-w-12 flex-col items-center justify-center rounded-2xl px-2 text-[10px] font-semibold transition-colors ${
+              active ? "bg-accent text-on-accent" : "text-muted hover:bg-accent-soft hover:opacity-80"
             }`}
             href={href}
             key={href}

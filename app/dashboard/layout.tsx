@@ -77,12 +77,12 @@ async function AuthorizedDashboardLayout({
   if (unreadResult.error) throw new Error("Unable to load notification status.");
 
   return (
-    <div className="min-h-[100dvh] bg-gray-50 text-gray-950">
+    <div className="min-h-[100dvh] bg-canvas text-ink">
       <BrowserInactivityGuard />
       {demo.enabled ? <DemoBanner /> : null}
-      <header className="border-b border-gray-200 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         <div className={`relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 ${activeMode === "ATHLETE" ? "min-h-14 md:min-h-20" : "min-h-20"}`}>
-          <Link className={`text-lg font-bold ${activeMode === "ATHLETE" ? "text-emerald-600" : "text-blue-700"}`} href="/dashboard">
+          <Link className={`text-lg font-semibold text-accent`} href="/dashboard">
             ProgrACE
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">

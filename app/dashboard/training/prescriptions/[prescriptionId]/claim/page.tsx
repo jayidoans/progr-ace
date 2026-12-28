@@ -27,23 +27,20 @@ export default async function NewTrainingClaimPage({
     <div className="mx-auto w-full min-w-0 max-w-4xl space-y-7">
       <header className="min-w-0">
         <Link
-          className="text-sm font-semibold text-indigo-700"
+          className="text-sm font-semibold text-accent"
           href={`/dashboard/training/${data.programId}`}
         >
           ← Training program
         </Link>
-        <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-indigo-600">
-          Training session
-        </p>
-        <h1 className="mt-2 text-3xl font-bold">Choose activities</h1>
-        <p className="mt-3 break-words text-gray-600">
+        <h1 className="text-2xl font-semibold tracking-tight">Choose activities</h1>
+        <p className="mt-3 break-words text-muted">
           Select the activities that represent this workout. You can check your selection before submitting it.
           {data.prescription.training_week.program.evaluation_mode === "AUTOMATIC" ? " This session is scored automatically." : null}
         </p>
       </header>
 
       {feedback.error ? (
-        <p className="break-words rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        <p className="break-words rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
           {errors[feedback.error] ?? "The claim request failed."}
         </p>
       ) : null}
