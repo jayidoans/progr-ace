@@ -13,6 +13,7 @@ import { getStravaDeletions } from "@/src/features/strava/queries";
 import { PoweredByStrava } from "@/src/features/strava/components/strava-attribution";
 import { isDemoDeployment } from "@/src/features/demo/server";
 import { PageHeader } from "@/src/features/ui/kit";
+import { formatWibDate, formatWibDateTime } from "@/src/lib/format-time";
 
 const messages: Record<string, string> = {
   connected: "Strava is connected.",
@@ -145,12 +146,12 @@ export default async function StravaIntegrationPage({
             {connection ? (
               <div className="mt-3 space-y-1 text-sm text-muted">
                 <p>Strava athlete: {connection.strava_display_name ?? connection.strava_athlete_id}</p>
-                <p>Connected: {new Date(connection.connected_at).toLocaleDateString("en-GB")}</p>
+                <p>Connected: {formatWibDate(connection.connected_at)}</p>
                 <p>Activity sync: {syncStatusLabel(connection.activity_sync_status)}</p>
                 <p>
                   Last successful sync:{" "}
                   {connection.last_successful_sync_at
-                    ? new Date(connection.last_successful_sync_at).toLocaleString("en-GB")
+                    ? formatWibDateTime(connection.last_successful_sync_at)
                     : "Never"}
                 </p>
               </div>

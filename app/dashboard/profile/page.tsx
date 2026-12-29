@@ -34,7 +34,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </div>
       </header>
       <p className="mt-3 text-xs text-muted">
-        Member since {new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.created_at))}
+        Member since {new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(profile.created_at))}
         {demo.enabled ? null : <> · Reference <span className="break-all font-mono">{profile.id}</span></>}
       </p>
       {isAthlete ? <YourCoach result={params.coach} /> : null}

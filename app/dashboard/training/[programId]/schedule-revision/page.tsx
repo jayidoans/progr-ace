@@ -5,6 +5,7 @@ import { applyTrainingScheduleRevision, previewTrainingScheduleRevision } from "
 import { getApplicationToday } from "@/src/features/demo/server";
 import { nextIsoDate, requireScheduleRevisionProgram } from "@/src/features/training-schedule-revision/server";
 import type { Json } from "@/src/types/database";
+import { formatWibDateTime } from "@/src/lib/format-time";
 
 const errors: Record<string, string> = {
   "invalid-schedule-revision": "Choose a valid effective date and revision workbook.",
@@ -77,7 +78,7 @@ export default async function ScheduleRevisionPage({
       </section>
 
       {preview && summary ? <section className="rounded-2xl border border-warn-line bg-warn-soft p-6" aria-live="polite">
-        <p className="text-sm font-semibold text-warn">Preview expires {new Date(preview.expires_at).toLocaleString()}</p>
+        <p className="text-sm font-semibold text-warn">Preview expires {formatWibDateTime(preview.expires_at)}</p>
         <h2 className="mt-2 text-base font-semibold">3. Confirm changes</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
           {[["Add", summary.added ?? 0], ["Update", summary.updated ?? 0], ["Remove", summary.removed ?? 0], ["Unchanged", summary.unchanged ?? 0]].map(([label, value]) => <div className="rounded-xl bg-surface p-3" key={String(label)}><p className="text-xs font-semibold text-muted">{label}</p><p className="mt-1 text-4xl font-semibold tabular-nums">{value}</p></div>)}

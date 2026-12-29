@@ -15,6 +15,7 @@ import { getCoachProgramsRunningAnalytics } from "@/src/features/running-analyti
 import { measureRouteWorkflow } from "@/src/features/performance/diagnostics";
 import { CoachProgramTrainingInsights } from "@/src/features/training-insights/components/coach-training-insights";
 import { getProgramTrainingInsights } from "@/src/features/training-insights/queries";
+import { formatWibDateTime } from "@/src/lib/format-time";
 
 const messages: Record<string, string> = {
   "goal-completed": "Program finished. It is now in History.",
@@ -85,7 +86,7 @@ export default async function CoachAthleteDetailPage({
                 </div>
                 <p className="mt-2 text-sm text-muted">Race date: {formatRaceDate(goal.raceDate)}</p>
                 <p className="mt-1 text-sm text-muted">Target finish: {goal.targetFinishTimeSec ? formatDuration(goal.targetFinishTimeSec) : "Not set"}</p>
-                {goal.completedAt ? <p className="mt-1 text-xs text-muted">Completed {new Date(goal.completedAt).toLocaleString("en-GB")}</p> : null}
+                {goal.completedAt ? <p className="mt-1 text-xs text-muted">Completed {formatWibDateTime(goal.completedAt)}</p> : null}
               </div>
               {canComplete ? (
                 <FinishProgramForm athleteId={athlete.athleteId} goalId={goal.goalId} />

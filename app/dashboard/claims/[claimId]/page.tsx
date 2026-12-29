@@ -12,6 +12,7 @@ import { ClaimDraftSubmission } from "@/src/features/claims/components/claim-dra
 import { getAvailableActivitiesForClaim, getClaim } from "@/src/features/claims/queries";
 import { formatComponent, formatTrainingDate } from "@/src/features/training/format";
 import { ValidationSummary } from "@/src/features/validation/components/validation-summary";
+import { formatWibDateTime } from "@/src/lib/format-time";
 
 const messages: Record<string, string> = {
   "draft-created": "Draft saved. Review the evidence before submission.",
@@ -59,7 +60,7 @@ export default async function TrainingClaimPage({
       <PageHeader
         action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${isDraft ? "bg-warn-soft text-warn" : "bg-accent-soft text-accent"}`}>{isDraft ? "Draft" : "Submitted"}</span>}
         back={{ href: `/dashboard/training/${programId}`, label: "Plan" }}
-        description={<>{claim.prescription.training_week.program.name} · {formatTrainingDate(claim.prescription.scheduled_date)}{claim.submitted_at ? ` · Submitted ${new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(claim.submitted_at))}` : ""}</>}
+        description={<>{claim.prescription.training_week.program.name} · {formatTrainingDate(claim.prescription.scheduled_date)}{claim.submitted_at ? ` · Submitted ${formatWibDateTime(claim.submitted_at)}` : ""}</>}
         title={claim.prescription.title}
       />
 

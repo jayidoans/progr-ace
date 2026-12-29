@@ -5,6 +5,7 @@ import {
 } from "@/src/features/validation/format";
 import { ProgressRing } from "@/src/features/ui/kit";
 import type { ValidationWithChecks } from "@/src/features/validation/types";
+import { formatWibDateTime } from "@/src/lib/format-time";
 
 const resultStyles: Record<string, string> = {
   VERIFIED: "bg-accent-soft text-accent",
@@ -28,7 +29,7 @@ export function ValidationSummary({ validation }: { validation: ValidationWithCh
             {validationLabel(validation.result)}
           </p>
           <p className="mt-2 text-sm text-muted">
-            {validationLabel(validation.evaluation_source)} · {new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(validation.evaluated_at))}
+            {validationLabel(validation.evaluation_source)} · {formatWibDateTime(validation.evaluated_at)}
             {validation.evaluation_source === "COACH" ? ` · Automatic result: ${validationLabel(validation.automatic_result)}` : ""}
           </p>
         </div>
