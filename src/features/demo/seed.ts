@@ -176,8 +176,9 @@ export function plannedDurationSec(prescription: NormalizedPrescription) {
   return values.length > 0 ? values.reduce((total, value) => total + value, 0) : null;
 }
 
-export function demoActivitySource(sequence: number): "MANUAL" | "STRAVA" {
-  return sequence % 4 === 0 ? "STRAVA" : "MANUAL";
+/** Evidence a demo coach reviews is manual: Strava Data is private to the athlete. */
+export function demoActivitySource(): "MANUAL" | "STRAVA" {
+  return "MANUAL";
 }
 
 export function demoActualMetrics(session: ShiftedDemoSession) {

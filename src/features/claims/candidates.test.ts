@@ -31,6 +31,9 @@ function activity(
     source,
     sport_type: "RUNNING",
     started_at: startedAt,
+    strava_fetched_at: null,
+    strava_redacted_at: null,
+    strava_reference_id: null,
     updated_at: startedAt,
   };
 }

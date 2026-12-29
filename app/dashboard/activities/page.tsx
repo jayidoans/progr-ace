@@ -7,6 +7,7 @@ import { ActivityHistory } from "@/src/features/activities/components/activity-h
 import { getActivities } from "@/src/features/activities/queries";
 import { syncStravaActivities } from "@/src/features/strava/actions";
 import { availableActivitySyncsThisHour } from "@/src/features/strava/activity-sync";
+import { PoweredByStrava } from "@/src/features/strava/components/strava-attribution";
 import { LocalSyncTime } from "@/src/features/strava/components/local-sync-time";
 import { isCurrentAthleteStravaAllowed } from "@/src/features/strava/permission";
 import { getOptionalStravaConnectionSummary, isCurrentUserAthlete } from "@/src/features/strava/queries";
@@ -88,7 +89,7 @@ export default async function ActivitiesPage({
             </div>
           ) : stravaAllowed ? (
             <p className="w-full text-center text-xs leading-5 text-muted">
-              Connect Strava to sync recent activities.
+              Connect Strava to see your recent runs. You choose which runs to save for training.
             </p>
           ) : null}
         </div>}
@@ -98,6 +99,7 @@ export default async function ActivitiesPage({
       {params.error ? <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">{errors[params.error] ?? "The activity request failed."}</p> : null}
 
       <ActivityHistory activities={activities} today={getApplicationToday()} />
+      {activities.some((activity) => activity.source === "STRAVA") ? <PoweredByStrava /> : null}
     </div>
   );
 }

@@ -4,11 +4,15 @@
 import handler from "./.open-next/worker.js";
 
 import { dispatchPushBatch, type PushWorkerEnv } from "./src/features/push/dispatcher";
+import { runStravaMaintenance, type StravaWorkerEnv } from "./src/features/strava/maintenance";
 
 const worker = {
   fetch: handler.fetch,
-  async scheduled(_controller: unknown, env: PushWorkerEnv) {
-    await dispatchPushBatch(env);
+  async scheduled(_controller: unknown, env: PushWorkerEnv & StravaWorkerEnv) {
+    // Independent jobs: a failing push batch must not stop Strava retention.
+    const results = await Promise.allSettled([dispatchPushBatch(env), runStravaMaintenance(env)]);
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed?.status === "rejected") throw failed.reason;
   },
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { DurationFields } from "@/src/features/ui/duration-fields";
 import { useState } from "react";
 import Link from "next/link";
 import type React from "react";
@@ -49,6 +50,8 @@ const emptyComponent = (): ComponentDraft => ({
   instruction: "",
 });
 
+const isTimeField = (field: string) => /DurationSec|PaceM/.test(field);
+
 function componentDrafts(prescription?: PrescriptionWithComponents) {
   if (!prescription) return [emptyComponent()];
   return prescription.components.map((component) => ({
@@ -81,15 +84,15 @@ function componentPayload(components: ComponentDraft[]) {
 
 const PRIMARY_FIELDS = [
   ["targetDistanceM", "Target distance (m)", "The distance for this component, entered in metres."],
-  ["targetDurationSec", "Target duration (sec)", "The duration for this component, entered in seconds."],
+  ["targetDurationSec", "Target duration", "How long this part of the workout takes."],
 ] as const;
 
 const ADVANCED_FIELDS = [
   ["repetitions", "Repetitions", "How many times the athlete repeats this workout component."],
   ["distancePerRepM", "Distance per rep (m)", "The distance for each repetition, entered in metres."],
-  ["recoveryDurationSec", "Recovery (sec)", "The recovery time between repetitions, entered in seconds."],
-  ["targetPaceMinSecPerKm", "Pace min (sec/km)", "The slower end of the pace range, entered as seconds per kilometre."],
-  ["targetPaceMaxSecPerKm", "Pace max (sec/km)", "The faster end of the pace range, entered as seconds per kilometre."],
+  ["recoveryDurationSec", "Recovery", "The recovery time between repetitions."],
+  ["targetPaceMinSecPerKm", "Pace min (per km)", "One end of the pace range, per kilometre."],
+  ["targetPaceMaxSecPerKm", "Pace max (per km)", "The other end of the pace range, per kilometre."],
 ] as const;
 
 /** One planned session as a row that opens into its editor. */
@@ -195,11 +198,15 @@ function SessionForm({
                   {WORKOUT_TYPES.map((type) => <option key={type}>{type}</option>)}
                 </select>
               </label>
-              {PRIMARY_FIELDS.map(([field, label, help]) => <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}
+              {PRIMARY_FIELDS.map(([field, label, help]) => isTimeField(field)
+                ? <DurationFields hours={field.startsWith("targetDuration")} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />
+                : <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}
             </div>
             <details open={initiallyOpen[index]}>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-accent">Intervals and pace</summary>
-              <div className="grid gap-4 sm:grid-cols-3">{ADVANCED_FIELDS.map(([field, label, help]) => <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}</div>
+              <div className="grid gap-4 sm:grid-cols-3">{ADVANCED_FIELDS.map(([field, label, help]) => isTimeField(field)
+                ? <DurationFields hours={field.startsWith("targetDuration")} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />
+                : <NumberField help={help} key={field} label={label} onChange={(value) => updateComponent(index, field, value)} value={component[field]} />)}</div>
             </details>
             <label className="block text-sm font-medium text-ink">
               Instruction

@@ -5,6 +5,7 @@ import {
   formatPace,
   formatSportType,
 } from "@/src/features/activities/format";
+import { StravaAttribution } from "@/src/features/strava/components/strava-attribution";
 import type { Activity } from "@/src/features/activities/queries";
 
 type ActivityEvidenceCardProps = {
@@ -23,7 +24,6 @@ export function ActivityEvidenceCard({
   const details = [
     formatDuration(activity.duration_sec),
     activity.sport_type === "RUNNING" ? formatPace(activity.distance_m, activity.duration_sec) : null,
-    activity.average_hr_bpm ? `${activity.average_hr_bpm} bpm` : null,
     activity.rpe === null ? null : `RPE ${activity.rpe}/10`,
   ].filter((value) => value && value !== "—");
 
@@ -37,6 +37,7 @@ export function ActivityEvidenceCard({
               <h3 className="break-words text-sm font-semibold">{activity.name}</h3>
               <p className="text-xs text-muted">{formatSportType(activity.sport_type)} · {formatActivityDate(activity.started_at)} · {activity.source}</p>
               <p className="text-xs tabular-nums text-muted">{details.join(" · ")}</p>
+              <StravaAttribution activity={activity} />
               {proximityLabel ? <p className="mt-1 text-xs font-semibold text-accent">{proximityLabel}</p> : null}
             </div>
             {activity.distance_m === null ? null : (

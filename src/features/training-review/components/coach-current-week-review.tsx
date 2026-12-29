@@ -1,3 +1,4 @@
+import { StravaAttribution } from "@/src/features/strava/components/strava-attribution";
 import {
   formatActivityDate,
   formatDistance,
@@ -61,12 +62,12 @@ export function CoachCurrentWeekReview({ isCurrentWeek, programId, week }: Coach
                       {evidence.activity.source}
                     </span>
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                  <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
                     <div><dt className="text-muted">Distance</dt><dd className="font-semibold">{formatDistance(evidence.activity.distance_m)}</dd></div>
                     <div><dt className="text-muted">Duration</dt><dd className="font-semibold">{formatDuration(evidence.activity.duration_sec)}</dd></div>
-                    <div><dt className="text-muted">Average HR</dt><dd className="font-semibold">{evidence.activity.average_hr_bpm ? `${evidence.activity.average_hr_bpm} bpm` : "—"}</dd></div>
                     <div><dt className="text-muted">RPE</dt><dd className="font-semibold">{evidence.activity.rpe === null ? "—" : `${evidence.activity.rpe}/10`}</dd></div>
                   </dl>
+                  <div className="mt-2 empty:hidden"><StravaAttribution activity={{ ...evidence.activity, external_activity_id: null }} /></div>
                   {evidence.activity.notes ? (
                     <div className="mt-3 rounded-xl bg-sunken px-3 py-2 text-sm text-ink">
                       <span className="font-semibold">Athlete note:</span>{" "}

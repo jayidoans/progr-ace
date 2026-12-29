@@ -58,6 +58,9 @@ export type Database = {
           source: string
           sport_type: string
           started_at: string
+          strava_fetched_at: string | null
+          strava_redacted_at: string | null
+          strava_reference_id: string | null
           updated_at: string
         }
         Insert: {
@@ -666,6 +669,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      strava_consents: {
+        Row: { athlete_id: string; version: string; consented_at: string }
+        Insert: { athlete_id: string; version: string; consented_at?: string }
+        Update: { version?: string; consented_at?: string }
+        Relationships: []
+      }
+      strava_deletion_log: {
+        Row: { id: string; athlete_id: string; reason: string; removed_count: number; completed_at: string }
+        Insert: { id?: string; athlete_id: string; reason: string; removed_count: number; completed_at?: string }
+        Update: { removed_count?: number }
+        Relationships: []
+      }
+      strava_webhook_events: {
+        Row: { id: number; object_type: string; object_id: number; aspect_type: string; owner_id: number; revoked: boolean; attempts: number; received_at: string }
+        Insert: { object_type: string; object_id: number; aspect_type: string; owner_id: number; revoked?: boolean; attempts?: number }
+        Update: { attempts?: number }
+        Relationships: []
       }
       strava_oauth_states: {
         Row: {
@@ -1652,6 +1673,19 @@ export type Database = {
         Args: { p_week_id: string }
         Returns: string
       }
+      redact_strava_activities: { Args: { p_ids: string[] }; Returns: number }
+      purge_expired_strava_data: { Args: Record<PropertyKey, never>; Returns: number }
+      delete_strava_data: { Args: { p_athlete_id: string; p_reason: string }; Returns: number }
+      record_strava_consent: { Args: { p_version: string }; Returns: undefined }
+      confirm_strava_activity: {
+        Args: { p_activity_id: string; p_distance_m: number; p_duration_sec: number; p_rpe: number; p_notes: string | null }
+        Returns: string
+      }
+      refill_removed_activity: {
+        Args: { p_activity_id: string; p_distance_m: number; p_duration_sec: number; p_rpe: number }
+        Returns: boolean
+      }
+      redact_confirmed_strava_runs: { Args: { p_athlete_id: string; p_reference_id?: string }; Returns: number }
       delete_strava_connection: {
         Args: { p_athlete_id: string }
         Returns: boolean

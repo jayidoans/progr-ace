@@ -11,7 +11,7 @@ import { PageHeader } from "@/src/features/ui/kit";
 const messages: Record<string, string> = {
   allowed: "Strava connection is now available for this athlete.",
   revoked: "Strava connection permission has been removed.",
-  disconnected: "Strava was disconnected. Previously imported activities remain available.",
+  disconnected: "Strava was disconnected. Data imported from Strava was deleted.",
 };
 const errors: Record<string, string> = {
   "athlete-required": "Only athletes can be given Strava access.",
@@ -47,7 +47,7 @@ export default async function AdminUserDetailPage({ params, searchParams }: { pa
       </dl>
       {actions.canAllow ? <form action={allowStravaForUser.bind(null, userId)} className="mt-6"><button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent" type="submit">Allow Strava Connection</button></form> : null}
       {actions.canRevoke ? <details className="mt-6 rounded-2xl border border-line p-4 text-sm"><summary className="cursor-pointer font-semibold">Revoke Strava Permission</summary><p className="mt-3 text-muted">This athlete will no longer be able to connect Strava. An existing connection must be disconnected first.</p><form action={revokeStravaForUser.bind(null, userId)} className="mt-4"><button className="min-h-11 rounded-xl border border-danger px-4 py-2 font-semibold text-danger" type="submit">Confirm revoke permission</button></form></details> : null}
-      {actions.canDisconnect ? <details className="mt-6 rounded-2xl border border-line p-4 text-sm"><summary className="cursor-pointer font-semibold">Disconnect Strava</summary><p className="mt-3 text-muted">This removes the user&apos;s Strava connection. Previously imported activities and training history will remain. Permission stays allowed until you revoke it separately.</p><form action={disconnectStravaForUser.bind(null, userId)} className="mt-4"><button className="min-h-11 rounded-xl border border-danger px-4 py-2 font-semibold text-danger" type="submit">Confirm disconnect</button></form></details> : null}
+      {actions.canDisconnect ? <details className="mt-6 rounded-2xl border border-line p-4 text-sm"><summary className="cursor-pointer font-semibold">Disconnect Strava</summary><p className="mt-3 text-muted">This removes the user&apos;s Strava connection. Data imported from Strava is deleted; training history and the athlete&apos;s own notes remain. Permission stays allowed until you revoke it separately.</p><form action={disconnectStravaForUser.bind(null, userId)} className="mt-4"><button className="min-h-11 rounded-xl border border-danger px-4 py-2 font-semibold text-danger" type="submit">Confirm disconnect</button></form></details> : null}
       {!hasAthleteRole ? <p className="mt-4 text-sm text-muted">Strava access is available only to athletes.</p> : null}
     </section>
   </div>;

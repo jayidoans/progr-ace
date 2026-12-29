@@ -59,3 +59,15 @@ export async function getOptionalStravaConnectionSummary(): Promise<StravaConnec
   if (error) throw new Error("Unable to load Strava connection status.");
   return data as StravaConnectionSummary | null;
 }
+
+export async function getStravaDeletions() {
+  const { supabase, user } = await requireAthleteSession();
+  const { data, error } = await supabase
+    .from("strava_deletion_log")
+    .select("completed_at, removed_count")
+    .eq("athlete_id", user.id)
+    .order("completed_at", { ascending: false })
+    .limit(1);
+  if (error) throw new Error("Unable to load Strava deletion confirmations.");
+  return data;
+}

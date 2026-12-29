@@ -9,7 +9,7 @@ import {
   hashOAuthState,
 } from "@/src/features/strava/oauth";
 import { requireAthleteSession, storeOAuthState } from "@/src/features/strava/repository";
-import { requireStravaPermission } from "@/src/features/strava/permission";
+import { hasCurrentStravaConsent, requireStravaPermission } from "@/src/features/strava/permission";
 import { getSiteUrl } from "@/src/lib/supabase/env";
 import { isDemoDeployment } from "@/src/features/demo/server";
 
@@ -22,6 +22,9 @@ export async function GET() {
   try {
     await requireAthleteSession();
     await requireStravaPermission();
+    if (!(await hasCurrentStravaConsent())) {
+      return NextResponse.redirect(new URL(stravaErrorRedirect("consent_required"), getSiteUrl()));
+    }
     const config = getStravaServerConfig();
     const state = generateOAuthState();
     const stateHash = await hashOAuthState(state);

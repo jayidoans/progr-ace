@@ -16,6 +16,12 @@ export async function disconnectAuthorizedStravaConnection(athleteId: string) {
   } catch {
     throw new StravaIntegrationError("configuration", "Server-only Strava access is not configured.");
   }
+  // Delete the data first: the athlete asked for it, even if Strava is unreachable.
+  const { error: purgeError } = await admin.rpc("delete_strava_data", {
+    p_athlete_id: athleteId,
+    p_reason: "DISCONNECT",
+  });
+  if (purgeError) throw new StravaIntegrationError("storage_failed", "Strava data could not be deleted.");
   const { data, error } = await admin.rpc("get_strava_connection_credentials", {
     p_athlete_id: athleteId,
   });

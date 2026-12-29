@@ -27,21 +27,28 @@ export const stravaActivityContextSchema = z.object({
   notes: optionalNotes,
 });
 
+const requiredRpe = z.coerce.number().int().min(1).max(10);
+const distanceField = z.string().transform(kilometersToMeters);
+const durationField = z.string().transform(parseDuration);
+
+/** A run confirmed from Strava, or typed again after its data was removed. */
+export const runNumbersSchema = z.object({
+  activityId: activityIdSchema,
+  distanceKm: distanceField.pipe(z.number().int().min(1).max(1_000_000)),
+  duration: durationField.pipe(z.number().int().min(1).max(604_800)),
+  rpe: requiredRpe,
+  notes: optionalNotes,
+});
+
 export const activityFormSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
     sportType: z.enum(ACTIVITY_SPORT_TYPES),
     startedAt: z.string(),
     timezoneOffsetMinutes: z.coerce.number().int().min(-840).max(840),
-    distanceKm: z.string().transform(kilometersToMeters).pipe(z.number().int().min(0).max(1_000_000).nullable()),
-    duration: z.string().transform(parseDuration).pipe(z.number().int().min(0).max(604_800).nullable()),
-    averageHrBpm: optionalInteger(300),
-    maxHrBpm: optionalInteger(300),
-    elevationGainM: z.preprocess(
-      (value) => (typeof value === "string" && value.trim() === "" ? null : value),
-      z.coerce.number().int().min(0).max(20_000).nullable(),
-    ),
-    rpe: optionalRpe,
+    distanceKm: distanceField.pipe(z.number().int().min(0).max(1_000_000).nullable()),
+    duration: durationField.pipe(z.number().int().min(0).max(604_800).nullable()),
+    rpe: requiredRpe,
     notes: optionalNotes,
   })
   .transform((data, context) => {
@@ -50,18 +57,11 @@ export const activityFormSchema = z
       context.addIssue({ code: "custom", path: ["startedAt"], message: "Invalid activity date." });
       return z.NEVER;
     }
-    if (data.sportType === "RUNNING" && !(data.distanceKm || data.duration)) {
+    if (data.sportType === "RUNNING" && !(data.distanceKm && data.duration)) {
       context.addIssue({
         code: "custom",
         path: ["distanceKm"],
-        message: "A run needs a distance or duration.",
-      });
-    }
-    if (data.averageHrBpm && data.maxHrBpm && data.maxHrBpm < data.averageHrBpm) {
-      context.addIssue({
-        code: "custom",
-        path: ["maxHrBpm"],
-        message: "Maximum heart rate cannot be lower than average heart rate.",
+        message: "A run needs a distance and a duration.",
       });
     }
     return { ...data, startedAtIso };

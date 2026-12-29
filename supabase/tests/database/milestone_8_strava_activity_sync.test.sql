@@ -45,6 +45,8 @@ insert into public.training_claims (
   '61000000-0000-4000-8000-000000000003',
   '81000000-0000-4000-8000-000000000001'
 );
+-- Fixture for evidence attached before Strava Data became private to the athlete.
+alter table public.claim_activities disable trigger claim_activities_keep_strava_private;
 insert into public.claim_activities (claim_id, activity_id) values (
   '84000000-0000-4000-8000-000000000001',
   '83000000-0000-4000-8000-000000000001'

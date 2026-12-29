@@ -1,3 +1,4 @@
+import { DurationFields } from "@/src/features/ui/duration-fields";
 import {
   addPrescriptionComponent,
   addTrainingPrescription,
@@ -98,22 +99,22 @@ export function WeekForm({ programId }: { programId: string }) {
 
 const optionalNumberFields = [
   ["targetDistanceM", "Target distance (m)"],
-  ["targetDurationSec", "Target duration (sec)"],
+  ["targetDurationSec", "Target duration"],
   ["repetitions", "Repetitions"],
   ["distancePerRepM", "Distance per rep (m)"],
-  ["recoveryDurationSec", "Recovery (sec)"],
-  ["targetPaceMinSecPerKm", "Pace min (sec/km)"],
-  ["targetPaceMaxSecPerKm", "Pace max (sec/km)"],
+  ["recoveryDurationSec", "Recovery"],
+  ["targetPaceMinSecPerKm", "Pace min (per km)"],
+  ["targetPaceMaxSecPerKm", "Pace max (per km)"],
 ] as const;
 
 const componentHelp = {
   targetDistanceM: "The distance for this part of the workout, entered in metres.",
-  targetDurationSec: "The duration for this part of the workout, entered in seconds.",
+  targetDurationSec: "The duration for this part of the workout.",
   repetitions: "How many times the athlete repeats this workout component.",
   distancePerRepM: "The distance for each repetition, entered in metres.",
-  recoveryDurationSec: "The recovery time between repetitions, entered in seconds.",
-  targetPaceMinSecPerKm: "The slower end of the target pace range, entered as seconds per kilometre.",
-  targetPaceMaxSecPerKm: "The faster end of the target pace range, entered as seconds per kilometre.",
+  recoveryDurationSec: "The recovery time between repetitions.",
+  targetPaceMinSecPerKm: "The slower end of the target pace range, per kilometre.",
+  targetPaceMaxSecPerKm: "The faster end of the target pace range, per kilometre.",
 } as const;
 
 function ComponentFields() {
@@ -121,7 +122,9 @@ function ComponentFields() {
     <>
       <label className="text-sm font-medium text-ink">Workout type <FieldHelp label="Workout type">The type of effort or activity for this part of the session.</FieldHelp><select className={input} name="componentType" required>{WORKOUT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
       <label className="text-sm font-medium text-ink">Component order<input className={input} defaultValue={1} min={1} name="sequenceOrder" required type="number" /></label>
-      {optionalNumberFields.map(([name, label]) => (
+      {optionalNumberFields.map(([name, label]) => /DurationSec|PaceM/.test(name) ? (
+        <DurationFields hours={name === "targetDurationSec"} key={name} label={label} name={name} />
+      ) : (
         <label className="text-sm font-medium text-ink" key={name}>{label} <FieldHelp label={label}>{componentHelp[name]}</FieldHelp><input className={input} min={1} name={name} placeholder="Optional" type="number" /></label>
       ))}
       <label className="text-sm font-medium text-ink sm:col-span-2">Instruction<textarea className={input} maxLength={2000} name="instruction" placeholder="Add optional instructions for the athlete..." rows={2} /></label>

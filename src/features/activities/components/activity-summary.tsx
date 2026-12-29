@@ -7,6 +7,7 @@ import {
   formatPace,
   formatSportType,
 } from "@/src/features/activities/format";
+import { StravaAttribution } from "@/src/features/strava/components/strava-attribution";
 import type { ActivityWithClaimUsage } from "@/src/features/activities/queries";
 
 export function ActivitySummary({ activity }: { activity: ActivityWithClaimUsage }) {
@@ -14,11 +15,12 @@ export function ActivitySummary({ activity }: { activity: ActivityWithClaimUsage
   const details = [
     formatDuration(activity.duration_sec),
     activity.sport_type === "RUNNING" ? formatPace(activity.distance_m, activity.duration_sec) : null,
-    activity.average_hr_bpm ? `${activity.average_hr_bpm} bpm` : null,
+    activity.source === "STRAVA" && activity.average_hr_bpm ? `${activity.average_hr_bpm} bpm` : null,
     activity.rpe ? `RPE ${activity.rpe}` : null,
   ].filter((value) => value && value !== "—");
 
   return (
+    <div>
     <Link className="flex items-center justify-between gap-4 py-4" href={`/dashboard/activities/${activity.id}`}>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold">{activity.name}</span>
@@ -32,5 +34,7 @@ export function ActivitySummary({ activity }: { activity: ActivityWithClaimUsage
         </span>
       </span>
     </Link>
+    <div className="-mt-2 pb-3 empty:hidden"><StravaAttribution activity={activity} /></div>
+    </div>
   );
 }

@@ -20,6 +20,9 @@ from (values
 join public.roles role on role.name = assignment.role_name
 on conflict do nothing;
 
+insert into public.coach_athletes (coach_id, athlete_id) values
+  ('e1300000-0000-4000-8000-000000000003', 'e1300000-0000-4000-8000-000000000001');
+
 insert into public.races (id, name, event_date, distance_m)
 values ('e1310000-0000-4000-8000-000000000001', 'M13 Historical Race', current_date, 21097);
 

@@ -5,21 +5,13 @@ import { useEffect, useState } from "react";
 import { createActivity, updateActivity } from "@/src/features/activities/actions";
 import { ACTIVITY_SPORT_TYPES, formatSportType } from "@/src/features/activities/format";
 import type { Activity } from "@/src/features/activities/queries";
+import { DurationFields } from "@/src/features/ui/duration-fields";
+import { RpeSlider } from "@/src/features/ui/rpe-slider";
 import { FieldHelp } from "@/src/features/ui/field-help";
 
 function toLocalInputValue(date: Date) {
   const local = new Date(date.valueOf() - date.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
-}
-
-function durationInput(durationSec: number | null) {
-  if (durationSec === null) return "";
-  const hours = Math.floor(durationSec / 3600);
-  const minutes = Math.floor((durationSec % 3600) / 60);
-  const seconds = durationSec % 60;
-  return hours > 0
-    ? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
-    : `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 export function ActivityForm({ activity }: { activity?: Activity }) {
@@ -99,63 +91,8 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
             placeholder="e.g. 7.39"
           />
         </label>
-        <label className="text-sm font-semibold text-ink">
-          Duration (HH:MM:SS or MM:SS) <FieldHelp label="Duration">Enter the time spent on the activity, such as 56:42 or 1:05:30.</FieldHelp>
-          <input
-            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
-            defaultValue={activity ? durationInput(activity.duration_sec) : ""}
-            inputMode="numeric"
-            name="duration"
-            placeholder="e.g. 56:42"
-          />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Average heart rate (bpm)
-          <input
-            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
-            defaultValue={activity?.average_hr_bpm ?? ""}
-            inputMode="numeric"
-            max={300}
-            min={1}
-            name="averageHrBpm"
-            type="number"
-          />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Maximum heart rate (bpm)
-          <input
-            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
-            defaultValue={activity?.max_hr_bpm ?? ""}
-            inputMode="numeric"
-            max={300}
-            min={1}
-            name="maxHrBpm"
-            type="number"
-          />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          Elevation gain (m)
-          <input
-            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
-            defaultValue={activity?.elevation_gain_m ?? ""}
-            inputMode="numeric"
-            min={0}
-            name="elevationGainM"
-            type="number"
-          />
-        </label>
-        <label className="text-sm font-semibold text-ink">
-          RPE (1–10) <FieldHelp label="RPE">Rate how hard the session felt on a scale from 1 to 10.</FieldHelp>
-          <input
-            className="mt-2 w-full rounded-xl border border-line-strong px-3 py-2 font-normal"
-            defaultValue={activity?.rpe ?? ""}
-            inputMode="numeric"
-            max={10}
-            min={1}
-            name="rpe"
-            type="number"
-          />
-        </label>
+        <DurationFields defaultSeconds={activity?.duration_sec} format="clock" label="Duration" name="duration" />
+        <div className="sm:col-span-2"><RpeSlider defaultValue={activity?.rpe} /></div>
       </div>
 
       <label className="block text-sm font-semibold text-ink">
@@ -168,7 +105,7 @@ export function ActivityForm({ activity }: { activity?: Activity }) {
           placeholder="Add optional training notes..."
         />
         <span className="mt-1 block text-xs font-normal text-muted">
-          Notes are visible only to you in this milestone.
+          A coach reviewing a session with this activity can see these notes.
         </span>
       </label>
 

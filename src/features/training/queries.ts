@@ -55,7 +55,7 @@ export type EvaluationEvidence = {
   id: string;
   activity: Pick<
     Tables<"activities">,
-    "id" | "average_hr_bpm" | "distance_m" | "duration_sec" | "name" | "notes" | "rpe" | "source" | "sport_type" | "started_at"
+    "id" | "distance_m" | "duration_sec" | "name" | "notes" | "rpe" | "source" | "sport_type" | "started_at" | "strava_reference_id"
   >;
   comment: Pick<TrainingActivityComment, "id" | "coach_comment" | "reviewed_by" | "updated_at"> | null;
 };
@@ -373,7 +373,7 @@ export const getTrainingProgram = cache(async (
       { route: "dashboard.training.program", workflow: "training.program.detail", operation: "claims-query", queryCount: 1 },
       async () => await supabase
         .from("training_claims")
-        .select("id, prescription_id, status, submitted_at, validation:claim_validations(result, automatic_result, evaluation_source, checks:validation_checks(check_type, target_value, actual_value, result, message)), evidence:claim_activities(id, comment:training_activity_comments(id, coach_comment, reviewed_by, updated_at), activity:activities(id, average_hr_bpm, distance_m, duration_sec, name, notes, rpe, source, sport_type, started_at))")
+        .select("id, prescription_id, status, submitted_at, validation:claim_validations(result, automatic_result, evaluation_source, checks:validation_checks(check_type, target_value, actual_value, result, message)), evidence:claim_activities(id, comment:training_activity_comments(id, coach_comment, reviewed_by, updated_at), activity:activities(id, distance_m, duration_sec, name, notes, rpe, source, sport_type, started_at, strava_reference_id))")
         .in("prescription_id", prescriptionIds),
     );
     if (claimError) throw new Error("Unable to load training claim states.");

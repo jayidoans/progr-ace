@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/src/features/ui/kit";
+import { outlineButton, PageHeader } from "@/src/features/ui/kit";
+import { formatActivityDate } from "@/src/features/activities/format";
 
 import { ClaimBuilder } from "@/src/features/claims/components/claim-builder";
 import { isDemoDeployment } from "@/src/features/demo/server";
@@ -35,6 +37,21 @@ export default async function NewTrainingClaimPage({
         <p className="break-words rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
           {errors[feedback.error] ?? "The claim request failed."}
         </p>
+      ) : null}
+
+      {data.stravaRuns.length > 0 ? (
+        <section className="rounded-2xl border border-line bg-surface p-5">
+          <h2 className="text-base font-semibold">From Strava</h2>
+          <p className="mt-1 text-sm text-muted">Check the numbers and add your RPE to use a run.</p>
+          <ul className="mt-3 divide-y divide-line">
+            {data.stravaRuns.map((run) => (
+              <li className="flex items-center justify-between gap-3 py-3" key={run.id}>
+                <span className="min-w-0 text-sm"><span className="block truncate font-semibold">{run.name}</span><span className="text-xs text-muted">{formatActivityDate(run.started_at)}</span></span>
+                <Link className={outlineButton} href={`/dashboard/activities/${run.id}/confirm?prescription=${prescriptionId}`}>Use this run</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <ClaimBuilder

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { STRAVA_CONSENT_VERSION } from "@/src/features/strava/constants";
 import { disconnectAuthorizedStravaConnection } from "@/src/features/strava/disconnect";
 import { StravaIntegrationError, stravaErrorRedirect } from "@/src/features/strava/errors";
 import { requireAthleteSession } from "@/src/features/strava/repository";
@@ -54,4 +55,14 @@ export async function syncStravaActivities(formData?: FormData) {
     }
     throw error;
   }
+}
+
+export async function acceptStravaConsent(formData: FormData) {
+  assertDemoFeatureAvailable("strava");
+  if (formData.get("consent") !== "yes") redirect(stravaErrorRedirect("consent_required"));
+  const { supabase } = await requireAthleteSession();
+  const { error } = await supabase.rpc("record_strava_consent", { p_version: STRAVA_CONSENT_VERSION });
+  if (error) redirect(stravaErrorRedirect("storage_failed"));
+  revalidatePath("/dashboard/integrations/strava");
+  redirect("/dashboard/integrations/strava?message=consented");
 }

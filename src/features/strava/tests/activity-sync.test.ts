@@ -61,7 +61,7 @@ test("normalization uses canonical units, UTC start_date, and an allow-listed ra
     duration_sec: 3402,
     average_hr_bpm: 150,
     max_hr_bpm: 171,
-    elevation_gain_m: 124,
+    elevation_gain_m: null,
     raw_data: {
       sport_type: "Run",
       type: "Run",
@@ -95,15 +95,19 @@ test("optional metrics remain null and malformed responses are rejected", () => 
   assert.equal(stravaSummaryActivitiesSchema.safeParse([{ nope: true }]).success, false);
 });
 
-test("initial sync uses 30 days and incremental sync uses a 24-hour overlap", () => {
+test("sync never reaches past the 7-day retention window", () => {
   const syncStartedAt = new Date("2026-09-17T12:00:00Z");
   assert.equal(
     activitySyncAfterEpochSeconds({ syncStartedAt, cursor: null }),
-    Math.floor(Date.parse("2026-08-18T12:00:00Z") / 1000),
+    Math.floor(Date.parse("2026-09-10T12:00:00Z") / 1000),
   );
   assert.equal(
     activitySyncAfterEpochSeconds({ syncStartedAt, cursor: "2026-09-16T10:00:00Z" }),
     Math.floor(Date.parse("2026-09-15T10:00:00Z") / 1000),
+  );
+  assert.equal(
+    activitySyncAfterEpochSeconds({ syncStartedAt, cursor: "2026-08-01T00:00:00Z" }),
+    Math.floor(Date.parse("2026-09-10T12:00:00Z") / 1000),
   );
 });
 

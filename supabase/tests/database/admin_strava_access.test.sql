@@ -1,4 +1,6 @@
 begin;
+-- Fixture for evidence attached before Strava Data became private to the athlete.
+alter table public.claim_activities disable trigger claim_activities_keep_strava_private;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 select no_plan();

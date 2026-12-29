@@ -34,3 +34,5 @@ Migrasi `20261228100000_coach_athlete_access.sql`:
 Atlet yang punya Race Goal tetapi belum punya program dari Coach tidak akan muncul di daftar Coach sampai mereka memilih Coach. Beri tahu mereka.
 
 Belum ada: persetujuan dari sisi Coach, tombol Coach untuk melepas Atlet, dan notifikasi saat Coach dipilih.
+
+Synced Strava Data is never visible to a Coach or Administrator. A Coach sees only the record an athlete confirmed from it (distance, duration, date and a Strava link). See [strava-compliance.md](strava-compliance.md).

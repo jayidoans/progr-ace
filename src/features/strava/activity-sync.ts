@@ -4,12 +4,12 @@ import type { Json } from "@/src/types/database";
 
 export const STRAVA_ACTIVITY_PER_PAGE = 100;
 export const STRAVA_ACTIVITY_MAX_PAGES = 10;
-export const STRAVA_INITIAL_SYNC_DAYS = 30;
+export const STRAVA_INITIAL_SYNC_DAYS = 7;
 export const STRAVA_INCREMENTAL_OVERLAP_HOURS = 24;
 export const STRAVA_ACTIVITY_SYNCS_PER_HOUR = 2;
 
-const optionalMetric = z.number().finite().nonnegative().nullable().optional();
 const optionalHeartRate = z.number().finite().positive().max(300).nullable().optional();
+const optionalMetric = z.number().finite().nonnegative().nullable().optional();
 
 export const stravaSummaryActivitySchema = z
   .object({
@@ -20,14 +20,14 @@ export const stravaSummaryActivitySchema = z
     start_date: z.iso.datetime({ offset: true }),
     distance: optionalMetric,
     moving_time: z.number().int().nonnegative().max(31_536_000),
-    elapsed_time: z.number().int().nonnegative().max(31_536_000).optional(),
-    total_elevation_gain: optionalMetric,
     average_heartrate: optionalHeartRate,
     max_heartrate: optionalHeartRate,
+    elapsed_time: z.number().int().nonnegative().max(31_536_000).optional(),
     trainer: z.boolean().optional(),
     commute: z.boolean().optional(),
     private: z.boolean().optional(),
     visibility: z.string().max(50).optional(),
+    device_name: z.string().max(200).nullable().optional(),
   })
   .passthrough();
 
@@ -86,6 +86,8 @@ export function normalizeStravaActivity(
     commute: activity.commute,
     private: activity.private,
     visibility: activity.visibility,
+    // Needed for the Garmin attribution Strava requires (API Policy 4.4).
+    device_name: typeof activity.device_name === "string" ? activity.device_name : undefined,
   };
 
   return {
@@ -95,9 +97,11 @@ export function normalizeStravaActivity(
     started_at: new Date(activity.start_date).toISOString(),
     distance_m: rounded(activity.distance),
     duration_sec: activity.moving_time,
+    // Heart rate only guides the athlete's effort rating; it expires with this row.
     average_hr_bpm: rounded(activity.average_heartrate),
     max_hr_bpm: rounded(activity.max_heartrate),
-    elevation_gain_m: rounded(activity.total_elevation_gain),
+    // Elevation is deliberately not collected.
+    elevation_gain_m: null,
     raw_data: Object.fromEntries(
       Object.entries(rawData).filter((entry): entry is [string, Json] => entry[1] !== undefined),
     ),
@@ -109,9 +113,11 @@ export function activitySyncAfterEpochSeconds(input: {
   cursor: string | null;
 }) {
   const cursorMillis = input.cursor ? Date.parse(input.cursor) : Number.NaN;
+  // Never reach further back than the retention window, so purged data is not re-imported.
+  const earliest = input.syncStartedAt.valueOf() - STRAVA_INITIAL_SYNC_DAYS * 86_400_000;
   const lowerBoundMillis = Number.isNaN(cursorMillis)
-    ? input.syncStartedAt.valueOf() - STRAVA_INITIAL_SYNC_DAYS * 86_400_000
-    : cursorMillis - STRAVA_INCREMENTAL_OVERLAP_HOURS * 3_600_000;
+    ? earliest
+    : Math.max(earliest, cursorMillis - STRAVA_INCREMENTAL_OVERLAP_HOURS * 3_600_000);
   return Math.floor(lowerBoundMillis / 1000);
 }
 

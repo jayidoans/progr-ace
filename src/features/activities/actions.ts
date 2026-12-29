@@ -8,8 +8,10 @@ import { assertDemoFeatureAvailable } from "@/src/features/demo/server";
 import {
   activityFormSchema,
   activityIdSchema,
-  stravaActivityContextSchema,
+  runNumbersSchema,
 } from "@/src/features/activities/schemas";
+import { prescriptionIdSchema } from "@/src/features/claims/schemas";
+import { hasCurrentStravaConsent } from "@/src/features/strava/permission";
 import { createClient } from "@/src/lib/supabase/server";
 
 async function activityContext() {
@@ -31,9 +33,6 @@ function activityInput(formData: FormData) {
     timezoneOffsetMinutes: formData.get("timezoneOffsetMinutes"),
     distanceKm: formData.get("distanceKm"),
     duration: formData.get("duration"),
-    averageHrBpm: formData.get("averageHrBpm"),
-    maxHrBpm: formData.get("maxHrBpm"),
-    elevationGainM: formData.get("elevationGainM"),
     rpe: formData.get("rpe"),
     notes: formData.get("notes"),
   };
@@ -46,9 +45,6 @@ function activityValues(parsed: z.infer<typeof activityFormSchema>) {
     started_at: parsed.startedAtIso,
     distance_m: parsed.distanceKm,
     duration_sec: parsed.duration,
-    average_hr_bpm: parsed.averageHrBpm,
-    max_hr_bpm: parsed.maxHrBpm,
-    elevation_gain_m: parsed.elevationGainM,
     rpe: parsed.rpe,
     notes: parsed.notes,
   };
@@ -90,33 +86,57 @@ export async function updateActivity(formData: FormData) {
   redirect(`/dashboard/activities/${activityId.data}?message=updated`);
 }
 
-export async function updateStravaActivityContext(formData: FormData) {
-  const activityId = activityIdSchema.safeParse(formData.get("activityId"));
-  if (!activityId.success) redirect("/dashboard/activities?error=invalid-activity");
-
-  const parsed = stravaActivityContextSchema.safeParse({
-    activityId: activityId.data,
+function runNumbers(formData: FormData) {
+  return runNumbersSchema.safeParse({
+    activityId: formData.get("activityId"),
+    distanceKm: formData.get("distanceKm"),
+    duration: formData.get("duration"),
     rpe: formData.get("rpe"),
-    notes: formData.get("notes"),
+    notes: formData.get("notes") ?? "",
   });
-  if (!parsed.success) {
-    redirect(`/dashboard/activities/${activityId.data}?error=invalid-context`);
-  }
+}
 
+export async function confirmStravaActivity(formData: FormData) {
+  const id = activityIdSchema.safeParse(formData.get("activityId"));
+  if (!id.success) redirect("/dashboard/activities?error=invalid-activity");
+  const prescription = prescriptionIdSchema.safeParse(formData.get("prescriptionId"));
+  const back = `/dashboard/activities/${id.data}/confirm${prescription.success ? `?prescription=${prescription.data}&` : "?"}`;
+  const parsed = runNumbers(formData);
+  if (!parsed.success) redirect(`${back}error=invalid`);
   const { supabase } = await activityContext();
-  const { data, error } = await supabase.rpc("update_strava_activity_context", {
-    p_activity_id: parsed.data.activityId,
+  if (!(await hasCurrentStravaConsent())) redirect("/dashboard/integrations/strava?error=consent_required");
+  const { data, error } = await supabase.rpc("confirm_strava_activity", {
+    p_activity_id: id.data,
+    p_distance_m: parsed.data.distanceKm,
+    p_duration_sec: parsed.data.duration,
     p_rpe: parsed.data.rpe,
     p_notes: parsed.data.notes,
   });
-  if (error || !data) {
-    redirect(`/dashboard/activities/${parsed.data.activityId}?error=context-update-failed`);
-  }
-
+  if (error || !data) redirect(`${back}error=failed`);
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/activities");
-  revalidatePath(`/dashboard/activities/${parsed.data.activityId}`);
-  redirect(`/dashboard/activities/${parsed.data.activityId}?message=context-updated`);
+  redirect(prescription.success
+    ? `/dashboard/training/prescriptions/${prescription.data}/claim`
+    : `/dashboard/activities/${data}?message=confirmed`);
+}
+
+export async function refillRemovedActivity(formData: FormData) {
+  const id = activityIdSchema.safeParse(formData.get("activityId"));
+  if (!id.success) redirect("/dashboard/activities?error=invalid-activity");
+  const parsed = runNumbers(formData);
+  if (!parsed.success) redirect(`/dashboard/activities/${id.data}?error=invalid-numbers`);
+  const { supabase } = await activityContext();
+  const { error } = await supabase.rpc("refill_removed_activity", {
+    p_activity_id: id.data,
+    p_distance_m: parsed.data.distanceKm,
+    p_duration_sec: parsed.data.duration,
+    p_rpe: parsed.data.rpe,
+  });
+  if (error) redirect(`/dashboard/activities/${id.data}?error=refill-failed`);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/activities");
+  revalidatePath(`/dashboard/activities/${id.data}`);
+  redirect(`/dashboard/activities/${id.data}?message=refilled`);
 }
 
 export async function deleteActivity(formData: FormData) {

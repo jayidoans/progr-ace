@@ -23,7 +23,7 @@ test("authorization URL uses the official endpoint, exact callback, scopes, and 
   assert.equal(url.origin + url.pathname, "https://www.strava.com/oauth/authorize");
   assert.equal(url.searchParams.get("client_id"), "12345");
   assert.equal(url.searchParams.get("redirect_uri"), "https://example.test/api/strava/callback");
-  assert.equal(url.searchParams.get("scope"), "read,activity:read_all");
+  assert.equal(url.searchParams.get("scope"), "read,activity:read");
   assert.equal(url.searchParams.get("state"), state);
   assert.equal(url.searchParams.get("response_type"), "code");
   assert.ok(state.length >= 43);
@@ -39,11 +39,11 @@ test("OAuth states are high entropy, hashable, and mismatch safely", async () =>
 });
 
 test("scope parsing accepts Strava comma and space forms but requires both scopes", () => {
-  assert.deepEqual(parseGrantedScopes("activity:read_all,read read"), [
-    "activity:read_all",
+  assert.deepEqual(parseGrantedScopes("activity:read,read read"), [
+    "activity:read",
     "read",
   ]);
-  assert.equal(hasRequiredStravaScopes(["read", "activity:read_all"]), true);
+  assert.equal(hasRequiredStravaScopes(["read", "activity:read"]), true);
   assert.equal(hasRequiredStravaScopes(["read"]), false);
 });
 

@@ -2,6 +2,7 @@ export type StravaErrorCode =
   | "configuration"
   | "authentication"
   | "permission_denied"
+  | "consent_required"
   | "authorization_denied"
   | "invalid_state"
   | "missing_code"

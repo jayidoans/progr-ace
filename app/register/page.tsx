@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/src/features/legal/legal-links";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -87,6 +88,12 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             />
           </label>
 
+          <p className="text-xs text-muted">
+            We use your email to sign you in and to reach you about your account and training. We send no marketing.
+            By registering you agree to the <Link className="font-semibold text-accent underline" href="/terms">terms</Link> and
+            the <Link className="font-semibold text-accent underline" href="/privacy">privacy policy</Link>.
+          </p>
+
           <button
             className={`${primaryButton} w-full`}
             type="submit"
@@ -101,6 +108,7 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
             Sign in
           </Link>
         </p>
+        <div className="mt-4"><LegalLinks /></div>
       </section>
     </main>
   );

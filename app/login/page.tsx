@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/src/features/legal/legal-links";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -86,6 +87,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Register
           </Link>
         </p>
+        <div className="mt-4"><LegalLinks /></div>
       </section>
     </main>
   );

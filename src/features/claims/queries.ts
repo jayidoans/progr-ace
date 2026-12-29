@@ -58,11 +58,30 @@ function availableActivityQuery(
     .from("activities")
     .select("*, claim_usage:claim_activities!left(activity_id)")
     .eq("athlete_id", athleteId)
+    .is("strava_redacted_at", null)
+    // A Strava run becomes evidence only after the athlete confirms it.
+    .eq("source", "MANUAL")
     .gte("started_at", activityListCutoff(new Date(`${getApplicationToday()}T12:00:00.000Z`)))
     .is("claim_usage", null)
     .order("started_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(30);
+}
+
+async function getUnconfirmedStravaRuns(
+  supabase: Awaited<ReturnType<typeof claimContext>>["supabase"],
+  athleteId: string,
+) {
+  const { data, error } = await supabase
+    .from("activities")
+    .select("id, name, source, started_at, external_activity_id, strava_reference_id, strava_redacted_at")
+    .eq("athlete_id", athleteId)
+    .order("started_at", { ascending: false })
+    .gte("started_at", new Date(Date.now() - 8 * 86_400_000).toISOString());
+  if (error) throw new Error("Unable to load your Strava runs.");
+  const confirmed = new Set(data.map((activity) => activity.strava_reference_id).filter(Boolean));
+  return data.filter((activity) => activity.source === "STRAVA" && !activity.strava_redacted_at
+    && !confirmed.has(activity.external_activity_id));
 }
 
 function removeClaimUsage(
@@ -79,17 +98,16 @@ export async function getClaimBuilder(prescriptionId: string) {
   if (!parsedId.success) notFound();
   const { supabase, user } = await claimContext();
 
-  const [prescriptionResult, activitiesResult, existingResult] = await Promise.all([
+  const [prescriptionResult, existingResult] = await Promise.all([
     supabase
       .from("training_prescriptions")
       .select(prescriptionSelection)
       .eq("id", parsedId.data)
       .maybeSingle(),
-    availableActivityQuery(supabase, user.id),
     supabase.from("training_claims").select("id").eq("prescription_id", parsedId.data).maybeSingle(),
   ]);
 
-  if (prescriptionResult.error || activitiesResult.error || existingResult.error) {
+  if (prescriptionResult.error || existingResult.error) {
     throw new Error("Unable to load claim preparation data.");
   }
   if (!prescriptionResult.data) notFound();
@@ -103,7 +121,14 @@ export async function getClaimBuilder(prescriptionId: string) {
     notFound();
   }
 
+  const [activitiesResult, stravaRuns] = await Promise.all([
+    availableActivityQuery(supabase, user.id),
+    getUnconfirmedStravaRuns(supabase, user.id),
+  ]);
+  if (activitiesResult.error) throw new Error("Unable to load claim preparation data.");
+
   return {
+    stravaRuns,
     prescription,
     programId: prescription.training_week.program.id,
     existingClaimId: existingResult.data?.id ?? null,

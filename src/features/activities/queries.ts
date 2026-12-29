@@ -64,7 +64,10 @@ export async function getActivities(): Promise<ActivityWithClaimUsage[]> {
     .order("started_at", { ascending: false })
     .order("id", { ascending: false });
   if (error) throw new Error("Unable to load activities.");
-  return attachClaimUsage(supabase, data);
+  // Once confirmed, the athlete's record replaces the cached Strava row, so a run counts once.
+  const confirmed = new Set(data.map((activity) => activity.strava_reference_id).filter(Boolean));
+  return attachClaimUsage(supabase, data.filter((activity) =>
+    activity.source !== "STRAVA" || !confirmed.has(activity.external_activity_id)));
 }
 
 export async function getActivity(id: string): Promise<ActivityWithClaimUsage> {

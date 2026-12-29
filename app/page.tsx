@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/src/features/legal/legal-links";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -152,6 +153,7 @@ export default async function Home({
 
       <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
         © ProgrACE · Train today. Go further.
+        <div className="mt-2"><LegalLinks /></div>
       </footer>
     </div>
   );

@@ -10,6 +10,7 @@ import { DashboardNavigation } from "@/src/features/navigation/dashboard-navigat
 import { AthleteMobileNavigation } from "@/src/features/navigation/athlete-mobile-navigation";
 import { PageLoadingSkeleton } from "@/src/features/navigation/page-loading-skeleton";
 import { NotificationCenter } from "@/src/features/notifications/notification-center";
+import { LegalLinks } from "@/src/features/legal/legal-links";
 import {
   measureAsync,
   withPerformanceRequestContext,
@@ -99,6 +100,7 @@ async function AuthorizedDashboardLayout({
       </header>
       <main className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8 ${activeMode === "ATHLETE" ? "pb-28 md:pb-[max(1.5rem,env(safe-area-inset-bottom))]" : "pb-[max(1.5rem,env(safe-area-inset-bottom))]"}`}>
         {children}
+        <footer className="mt-10"><LegalLinks /></footer>
       </main>
       {activeMode === "ATHLETE" ? <AthleteMobileNavigation /> : null}
     </div>

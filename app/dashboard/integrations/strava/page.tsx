@@ -3,20 +3,23 @@ import { notFound } from "next/navigation";
 
 import { stravaAccessActions } from "@/src/features/strava/access-state";
 
-import { disconnectStrava, syncStravaActivities } from "@/src/features/strava/actions";
+import { acceptStravaConsent, disconnectStrava, syncStravaActivities } from "@/src/features/strava/actions";
 import {
   getStravaConnectionSummary,
   type StravaConnectionSummary,
 } from "@/src/features/strava/queries";
-import { isCurrentAthleteStravaAllowed } from "@/src/features/strava/permission";
+import { hasCurrentStravaConsent, isCurrentAthleteStravaAllowed } from "@/src/features/strava/permission";
+import { getStravaDeletions } from "@/src/features/strava/queries";
+import { PoweredByStrava } from "@/src/features/strava/components/strava-attribution";
 import { isDemoDeployment } from "@/src/features/demo/server";
 import { PageHeader } from "@/src/features/ui/kit";
 
 const messages: Record<string, string> = {
   connected: "Strava is connected.",
   "permission-required": "Strava is connected, but additional activity permission is required.",
-  disconnected: "Strava has been disconnected.",
+  disconnected: "Strava has been disconnected and its data deleted.",
   synced: "Strava activities synchronized.",
+  consented: "Thanks. You can now connect and sync Strava.",
 };
 
 const errors: Record<string, string> = {
@@ -28,6 +31,7 @@ const errors: Record<string, string> = {
   missing_code: "Strava did not return an authorization code. Please try again.",
   token_exchange: "Strava authorization could not be completed. Please try again.",
   malformed_response: "Strava returned an unexpected response. Please try again.",
+  consent_required: "Please read how ProgrACE uses Strava data and give your consent first.",
   missing_scope: "Additional Strava activity permission is required.",
   identity_conflict: "That Strava athlete is already connected to another ProgrACE account.",
   refresh_failed: "The Strava connection could not be refreshed. Please reconnect.",
@@ -70,7 +74,12 @@ export default async function StravaIntegrationPage({
 }) {
   if (isDemoDeployment()) notFound();
   const connection = await getStravaConnectionSummary();
-  const [allowed, params] = await Promise.all([isCurrentAthleteStravaAllowed(), searchParams]);
+  const [allowed, params, consented, deletions] = await Promise.all([
+    isCurrentAthleteStravaAllowed(),
+    searchParams,
+    hasCurrentStravaConsent(),
+    getStravaDeletions(),
+  ]);
   const message = params.message ? messages[params.message] : undefined;
   const error = params.error ? errors[params.error] : undefined;
   const needsPermission = connection?.connection_status === "REAUTH_REQUIRED";
@@ -103,6 +112,27 @@ export default async function StravaIntegrationPage({
         </dl>
       ) : null}
 
+      {!consented && (allowed || connection) ? (
+        <section aria-labelledby="consent-heading" className="rounded-2xl border border-line bg-surface p-6">
+          <h2 className="text-lg font-semibold" id="consent-heading">Before you {connection ? "sync again" : "connect"}</h2>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+            <li><strong>What we collect:</strong> your Strava ID and name, and for recent activities the name, type, time, distance, duration, heart rate, visibility and device. No elevation, maps or locations. Heart rate is only a guide for your effort rating.</li>
+            <li><strong>How:</strong> from the Strava API, when you press Sync.</li>
+            <li><strong>Who sees it:</strong> what we fetch is shown only to you.</li>
+            <li><strong>How long:</strong> it is deleted within 7 days.</li>
+            <li><strong>Runs you confirm:</strong> if you use a run for training, its distance, duration, date and Strava link become your training record. It is kept, and a coach reviewing that session can see it. Heart rate is not saved with it.</li>
+            <li><strong>Withdraw or delete:</strong> press Disconnect Strava at any time, or remove ProgrACE in Strava. We delete the data and confirm it on this page. You can also contact support.</li>
+          </ul>
+          <form action={acceptStravaConsent} className="mt-4 space-y-3">
+            <label className="flex items-start gap-3 text-sm">
+              <input className="mt-1" name="consent" required type="checkbox" value="yes" />
+              <span>I agree that ProgrACE collects and uses my Strava data as described here and in the <Link className="font-semibold text-accent underline" href="/privacy">privacy policy</Link>.</span>
+            </label>
+            <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90" type="submit">I agree</button>
+          </form>
+        </section>
+      ) : null}
+
       <section className="rounded-2xl bg-surface p-6 border border-line">
         <p className="mb-4 text-sm text-muted">Permission: <span className="font-semibold">{allowed ? "Allowed" : "Not allowed"}</span></p>
         {!allowed && !connection ? <p className="mb-4 rounded-xl bg-sunken p-3 text-sm text-ink">Strava integration is not currently available for your account.</p> : null}
@@ -126,21 +156,20 @@ export default async function StravaIntegrationPage({
               </div>
             ) : (
               <p className="mt-3 max-w-xl text-sm text-muted">
-                {allowed ? "Connect Strava to bring your recent activities into your training record. You can disconnect at any time." : "Ask an administrator if you need Strava access."}
+                {allowed ? "Connect Strava to see your recent runs. You choose which ones to save for training." : "Ask an administrator if you need Strava access."}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-3 sm:items-end">
-            {actions.canConnect ? (
-              <Link
-                className="rounded-xl bg-[#FC4C02] px-4 py-2 text-center text-sm font-bold text-white hover:bg-[#e34402]"
-                href="/api/strava/connect"
-              >
-                {connection ? "Reconnect with Strava" : "Connect with Strava"}
-              </Link>
+            {actions.canConnect && consented ? (
+              <a className="self-start sm:self-end" href="/api/strava/connect">
+                {/* Official Strava artwork, shown unmodified at 48px (brand guidelines 1.1). */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
+                <img alt="Connect with Strava" className="h-12 w-auto" height={48} src="/strava/connect-with-strava-orange.svg" />
+              </a>
             ) : null}
-            {actions.canSync ? (
+            {actions.canSync && consented ? (
               <form action={syncStravaActivities}>
                 <button
                   className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
@@ -164,9 +193,18 @@ export default async function StravaIntegrationPage({
         </div>
       </section>
 
-      <p className="text-xs text-muted">
-        Your Strava connection is kept secure and your credentials are never shown here.
-      </p>
+      <div className="space-y-2 text-xs text-muted">
+        <p>What we fetch from Strava is visible only to you and deleted within 7 days. Disconnecting deletes it immediately, including numbers you confirmed from Strava.</p>
+        {deletions[0] ? (
+          <p role="status">Confirmation: your Strava data was deleted on {new Date(deletions[0].completed_at).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Jakarta" })} ({deletions[0].removed_count} {deletions[0].removed_count === 1 ? "activity" : "activities"}).</p>
+        ) : null}
+        <p>
+          <a className="underline" href="https://www.strava.com/settings/apps" rel="noreferrer" target="_blank">Manage apps in your Strava account</a>
+          {" · "}<a className="underline" href="/api/account/export">Download my data</a>
+          {" · "}<Link className="underline" href="/privacy">Privacy</Link>
+        </p>
+        <PoweredByStrava />
+      </div>
     </div>
   );
 }

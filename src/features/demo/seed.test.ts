@@ -146,8 +146,6 @@ test("stable demo identifiers are valid and distinct UUIDs", () => {
   assert.notEqual(demoEntityId("week", 1), demoEntityId("week", 2));
 });
 
-test("demo evidence includes deterministic Strava-sourced activities", () => {
-  assert.equal(demoActivitySource(1), "MANUAL");
-  assert.equal(demoActivitySource(4), "STRAVA");
-  assert.equal(demoActivitySource(8), "STRAVA");
+test("demo evidence a coach reviews is never Strava-sourced", () => {
+  assert.equal(demoActivitySource(), "MANUAL");
 });

@@ -336,8 +336,8 @@ async function main() {
           elevation_gain_m: metrics.distanceM === null ? null : Math.round(metrics.distanceM / 125),
           rpe: 3 + (evidenceSequence % 6),
           notes: `Synthetic ${session.outcome.toLowerCase().replace("_", " ")} evidence.`,
-          source: demoActivitySource(evidenceSequence),
-          external_activity_id: demoActivitySource(evidenceSequence) === "STRAVA"
+          source: demoActivitySource(),
+          external_activity_id: demoActivitySource() === "STRAVA"
             ? `demo-strava-${evidenceSequence}`
             : null,
         });

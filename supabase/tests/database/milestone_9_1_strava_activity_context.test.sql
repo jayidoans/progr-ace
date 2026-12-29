@@ -75,6 +75,8 @@ values
   ('98000000-0000-4000-8000-000000000001', '91000000-0000-4000-8000-000000000001', '96000000-0000-4000-8000-000000000001'),
   ('98000000-0000-4000-8000-000000000002', '91000000-0000-4000-8000-000000000001', '96000000-0000-4000-8000-000000000002');
 
+-- Fixture for evidence attached before Strava Data became private to the athlete.
+alter table public.claim_activities disable trigger claim_activities_keep_strava_private;
 insert into public.claim_activities (claim_id, activity_id)
 values
   ('98000000-0000-4000-8000-000000000001', '97000000-0000-4000-8000-000000000002'),

@@ -68,10 +68,7 @@ test("manual Activity text keeps HTML-looking content as ordinary validated text
     timezoneOffsetMinutes: "-420",
     distanceKm: "5",
     duration: "30:00",
-    averageHrBpm: "",
-    maxHrBpm: "",
-    elevationGainM: "",
-    rpe: "",
+    rpe: "6",
     notes: '<img src=x onerror=alert(1)>',
   });
 

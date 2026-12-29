@@ -38,9 +38,9 @@ function TrendCard({ session }: { session: RunningSessionTrend }) {
       <div><dt className="text-muted">Distance</dt><dd className="font-semibold">{formatDistanceM(session.actualRunningDistanceM)}</dd></div>
       <div><dt className="text-muted">Duration</dt><dd className="font-semibold">{formatDurationSeconds(session.actualRunningDurationSec)}</dd></div>
       <div><dt className="text-muted">{session.trainingMenu === "SPEED" ? "Whole-session pace" : "Pace"}</dt><dd className="font-semibold">{formatPaceSecondsPerKm(session.wholeSessionPaceSecPerKm)}</dd></div>
-      <div><dt className="text-muted">HR / RPE</dt><dd className="font-semibold">{session.singleActivityAverageHrBpm === null ? "—" : `${session.singleActivityAverageHrBpm} bpm`} <span className="font-normal text-muted">·</span> {session.singleActivityRpe === null ? "—" : `RPE ${session.singleActivityRpe}`}</dd></div>
+      <div><dt className="text-muted">RPE</dt><dd className="font-semibold">{session.singleActivityRpe === null ? "—" : session.singleActivityRpe}</dd></div>
     </dl>
-    {multipleActivities ? <details className="mt-4 rounded-xl bg-sunken p-3 text-sm"><summary className="cursor-pointer font-semibold">{session.runningActivities.length} activities · view activity details</summary><ul className="mt-3 space-y-2">{session.runningActivities.map((activity) => <li className="flex flex-wrap justify-between gap-2 border-t border-line pt-2" key={activity.id}><span>{activity.name}</span><span className="text-muted">{formatDistanceM(activity.distance_m)} · {activity.average_hr_bpm === null ? "—" : `${activity.average_hr_bpm} bpm`} · {activity.rpe === null ? "—" : `RPE ${activity.rpe}`}</span></li>)}</ul></details> : null}
+    {multipleActivities ? <details className="mt-4 rounded-xl bg-sunken p-3 text-sm"><summary className="cursor-pointer font-semibold">{session.runningActivities.length} activities · view activity details</summary><ul className="mt-3 space-y-2">{session.runningActivities.map((activity) => <li className="flex flex-wrap justify-between gap-2 border-t border-line pt-2" key={activity.id}><span>{activity.name}</span><span className="text-muted">{formatDistanceM(activity.distance_m)} · {activity.rpe === null ? "—" : `RPE ${activity.rpe}`}</span></li>)}</ul></details> : null}
   </article>;
 }
 
